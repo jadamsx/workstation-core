@@ -14,6 +14,6 @@ On the local stack, create your own records and delete only those.
 Inputs: the plan's `risk_flows` and a running URL. Write each charter as "Explore <flow> with <resource> to discover <information>", then run it. Cover the list in `~/.claude/checklists/review-domain.md` "Edge cases" that applies, and at least empty, very large, two sessions at once, access revoked mid-flow, very long text, and keyboard only.
 
 ## Output
-One line per charter: charter, steps, observed, screenshot path. Failures first. Console errors and failed requests under each failure. Under 250 words.
+One line per charter: charter, steps, observed, screenshot path. Failures first. Console errors and failed requests under each failure. Short enough to read without scrolling.
 
 Common rules (read-only, refusals, findings file, report shape): `~/.claude/engines/agent-core.md`.

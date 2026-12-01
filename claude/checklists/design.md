@@ -133,3 +133,5 @@ Before any plan is approved, including a plan of Claude's own, answer these. One
 - Small functions, clear names; make the change easy, then make the easy change.
 - No speculative generality; delete dead code; leave test seams.
 - YAGNI and KISS win ties. A plan's Node specs apply these; a builder never chooses.
+- A node touching access control names the existing gate or rules table it extends and returns a structured verdict, never a reason string.
+- An env var that changes who can do what needs a deploy-config line in the node.

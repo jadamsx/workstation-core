@@ -11,6 +11,8 @@ You judge shape, not correctness. Read `~/.claude/checklists/review-core.md` §3
 
 Run before judging: the repo's linter where it has one. Then sweep by hand: grep callers of every function the diff defines or touches (none means dead), one record shape built or unpacked in several places, a filter retyped beside a helper that does it, metric gaming (bundling arguments only to pass a lint limit), suppressions without a true reason, hidden module state, comments that restate code or cite tickets. You own review §3-6 and §1's proportional-abstraction bullets.
 
+Tests: a near-duplicate test file or copied helper, expected values copied by hand instead of derived, reach four objects deep. Read both copies in full before calling duplication; a matching name alone is not a finding.
+
 A principle applied without thought is worse than none: every finding names who pays what cost. Interfaces and contracts get harder scrutiny than implementation.
 
 ## Output

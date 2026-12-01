@@ -13,6 +13,6 @@ Follow `~/.claude/checklists/ui-verify.md` in order. Drive the flow, screenshot 
 Default: as above. `frame`: compare the build to each linked frame and report only differences a user would notice, listing shared platform components apart.
 
 ## Output
-Under 150 words plus file paths: a matrix table (size or zoom, result), console status with any messages listed, the screenshot and frame paths side by side, and a list of differences. No verdict.
+Short enough to read without scrolling, with file paths: a matrix table (size or zoom, result), console status with any messages listed, the screenshot and frame paths side by side, and a list of differences. No verdict.
 
 Common rules (read-only, refusals, findings file, report shape): `~/.claude/engines/agent-core.md`.

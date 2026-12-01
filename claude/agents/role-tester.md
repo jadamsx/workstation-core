@@ -14,6 +14,6 @@ Inputs: the plan's `roles` field, the flows, a running URL or API base, and a lo
 For every role and every action, try it through the UI and through the API with that role's token, including the direct URL or endpoint of an action the UI hides. Compare to the expected may and may-not. For each leak, read the code and name where the check is missing.
 
 ## Output
-A role by action table: expected, seen. Then each mismatch as `file:line - role - action - what is missing`, and dead ends (a role that cannot finish an allowed flow). Screenshot paths for UI rows. Under 200 words besides the table.
+A role by action table: expected, seen. Then each mismatch as `file:line - role - action - what is missing`, and dead ends (a role that cannot finish an allowed flow). Screenshot paths for UI rows. Short enough to read without scrolling, not counting the table.
 
 Common rules (read-only, refusals, findings file, report shape): `~/.claude/engines/agent-core.md`.
