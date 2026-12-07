@@ -14,7 +14,7 @@ The bar in the brief is the whole bar: reviewers add no checks or rounds the pla
 | `intensity` | `light` (default), `medium`, `intense` |
 | `target` | branch, change URL, epic key, list of URLs, pasted comments, ticket or doc |
 
-The owner's argument wins. `self` runs at `medium` (3 rounds); auth, input, secrets or permissions in the diff raise any review to at least `medium`, unless the owner named a level, which wins. Other modes default to `light`.
+The owner's argument wins. `self` runs at `medium` (3 rounds); the raise is decided from `files.txt` before round 1: a diff touching auth, roles, permissions, input handling or secrets runs at `medium` even at the `light` default, unless the owner named a level, which wins. Other modes default to `light`.
 
 ## Round shapes
 
@@ -22,13 +22,14 @@ Plans and code alike; nothing else decides depth.
 
 | Intensity | Round 1 | Round 2 | Round 3 |
 |---|---|---|---|
-| `light` | one finder | fix-check only if round 1 found a Blocker | none |
+| `light` | `cold-reviewer` | fix-check only if round 1 found a Blocker | none |
 | `medium` | `cold-reviewer`; plus `security-reviewer` when auth, input, secrets or permissions are touched | `finding-refuter` fix-check on the fix delta: FIXED, NOT FIXED or REGRESSED | quick confirmation of open findings against the delta |
 | `intense` | in parallel `cold-reviewer`, `clean-code`, `test-gap-auditor`, plus `security-reviewer` as above | as `medium` | as `medium` |
 
 Plan finders: `light` `premise-attacker`; `medium` adds `approach-reviewer`; `intense` adds `approach-reviewer` gap mode and a `researcher` decision-record sweep. `comments`: `finding-refuter` only; `intense` adds `claim-prover` runs.
 
 Rules for every round:
+- The main thread never stands in for a round's agent; it confirms findings, it does not replace the finder.
 - The findings file starts with `Round: n of 3`, written from the spawn prompt. A round with n > 3 is refused: no agent is spawned and the report says so.
 - An open Blocker after the last round the intensity defines (round 3 at `medium` and `intense`; at `light` the fix-check, which runs only when round 1 found a Blocker) stops the run and goes to the owner with each finding and your position. There is never a further round.
 - On `change` and `epic`, rounds 2 and 3 run only as an owner-triggered recheck.
