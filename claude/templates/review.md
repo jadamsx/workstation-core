@@ -23,13 +23,14 @@ sources: []
 ```
 Review: <change or plan>, <intensity>, round <n> of 3
 Verdict: <approve / changes / stop>
+Approach: <finding, or "matches the reference">
 Blockers: <file:line, with the rerun or quoted line>
 Should-fix: <same>
 Dropped: <finding, why it did not reproduce>
 Suggested comments: <Conventional Comments>
 Next: <one action>
 ```
-Labels: Blocker is `issue (blocking)`, Should-fix is `suggestion (non-blocking)`, Nit is `nitpick`.
+Labels: Blocker is `issue (blocking)`, Should-fix is `suggestion (non-blocking)`. Nit is for `self` only, never posted.
 
 ## Threads
 Thread ids posted on the change, one per line with the path:line and whether it is resolved.

@@ -14,7 +14,7 @@ Planning: sizing, interview, the plan note, the node table. Epic mode: `engines/
 1. Size (below). Say it in one line. Done when quick or full is stated.
 2. Interview (below). Done when scope, done and next are answered or recorded as `none stated`.
 3. Lookup (below): the vault and past corrections. Done when `vault` names the notes used or says `nothing relevant`, and each matching feedback file is quoted or `none matched`.
-4. Verdict: the five answers (below). `don't` or `already exists` ends the run: no plan, no branch, no code. Done when each answer carries a `file:line`, `N/A` plus why, or `unknown` (which blocks).
+4. Verdict: the end state the decision records want, then the five answers (below), then the call: `build`, `build reduced`, `replace first` or `don't build`. `replace first` puts the removal of the violating code in the first node. `don't build` or `already exists` ends the run: no plan, no branch, no code. Done when each answer carries a `file:line`, `N/A` plus why, or `unknown` (which blocks).
 5. Read and locate: the ticket and its comments, the notes, the code, every caller of anything exported. Epic: `engines/plan-epic.md`. Done when every file and caller the change touches is listed.
 6. Shape and node table (below). Quick plans still write the table. Done when the Shape shows lines removed against added, each node has an acceptance sentence, a discipline and named needs, and every acceptance criterion has a verification node.
 7. Review the plan: `engines/review.md` plan mode, at the plan's intensity, with the round shapes in `engines/review.md`. The review also checks every need for a false one. The last round brings yes/no suggestions to the owner; it never rewrites agreed decisions.
@@ -60,7 +60,7 @@ Never draft, guess or offer candidate answers. Challenge a vague answer once, th
 
 ## The five answers
 
-The questions are `checklists/design.md` §0. `premise-attacker` takes the ticket and nothing else; the main thread then answers all five. When the owner has already decided the what, the brief passes it as a `Decided:` item: "attack how, never whether". Every finding is sorted per `engines/review.md` "Resolve findings" before use.
+The questions are `checklists/design.md` §0. `premise-attacker` takes the ticket and nothing else and writes the end state first; the main thread then answers all five. When the owner has already decided the what, the brief passes it as a `Decided:` item: `Decided:` items are not reopened, whether to build is always open. Every finding is sorted per `engines/review.md` "Resolve findings" before use.
 
 ## Plan note
 

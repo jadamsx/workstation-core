@@ -2,7 +2,7 @@
 
 Review from the code, not the diff text. A finding stands only when it is proved. Git safety, gates, delegation and the report skeleton: `engines/common.md`. Agent rules: `engines/agent-core.md`. Every source control call: `engines/ship.md`. Checklists hold the items: `checklists/review-core.md`, `review-domain.md`, `design-review-shared.md`, `design.md` for plan mode, `ui-verify.md` for UI, plus any domain checklist the team registers.
 
-The failure this engine prevents: a plausible finding, posted, that the code does not support. A wrong comment costs the author more than a missed one.
+The failure this engine prevents: approving a change a good engineer would not have built this way, and a comment that makes the code bigger without need. A wrong comment costs the author more than a missed one.
 
 The bar in the brief is the whole bar: reviewers add no checks or rounds the plan did not set, flag bolt-ons (additions outside the brief or Owns) and deviations from the Decided and Not-building lines, and report older problems in one line.
 
@@ -35,7 +35,7 @@ Rules for every round:
 - Stop after any round with zero Blocker and zero Should-fix.
 - `comment-cutter` runs at `medium` and above over the branch diff. `comprehension-cutter` runs on posted comments at `intense`.
 - A rebase that leaves `git patch-id --stable` unchanged skips re-review only when CI is green and the base diff does not touch the patch's files.
-- Prove or drop. A code finding needs a rerun or a quoted `file:line`; a plan finding a quoted `file:line` that contradicts the claim. A read-only security finding with a quoted line may still block. Anything else is listed as Dropped with why. `claim-prover` reruns without a browser when the claim needs none.
+- Prove or drop. Approach and Excess are proved by the reference plus a quoted decision record, convention line or existing `file:line`; no run needed. A bug needs a rerun or a quoted `file:line`; a plan finding a quoted `file:line` that contradicts the claim. A read-only security finding with a quoted line may still block. Anything else is listed as Dropped with why. `claim-prover` reruns without a browser when the claim needs none.
 - Round 1 fixes every severity in `self`, grouped by edited file and dispatched per `engines/build.md` "The graph". Rounds 2 and 3: a new finding counts only if it is a Blocker or Should-fix inside the fix delta or its callers; the rest is listed. `clean-code` runs in round 1 only; in `self` at `medium` it joins round 1 when the diff touches access control or tests.
 - Findings per agent per round, most severe first: `cold-reviewer` 10, `clean-code` 5, the others 8.
 
@@ -65,9 +65,9 @@ Any source change after the final pass goes back through this mode before the pu
 
 Optional review note `${NOTES_DIR:-~/notes}/projects/reviews/mrs/<repo>-<number>.md` per `templates/review.md`, with `reviewed_sha`, `verdict` and one line per posted thread.
 
-`light` and `medium` skip the ledger, approach pass and merge-time checks. Read the cited code yourself for anything Blocker or Refuse. A control missing from this repo may live in the caller, gateway or shared library.
+`light` and `medium` skip the approach pass and merge-time checks. Read the cited code yourself for anything Blocker or Refuse. A control missing from this repo may live in the caller, gateway or shared library.
 
-`intense` adds the ledger and an approach pass; it costs 50 to 100 times `medium`: use it when the owner asks, or offer it for auth, migrations, money or public contracts. The approach pass: read the whole ticket and description; does the premise hold and the bug reproduce by the path a caller takes; does the control run or is it only declared; does the work already exist in a sibling repo. Name approach-level findings in the report.
+`intense` adds an approach pass; it costs 50 to 100 times `medium`: use it when the owner asks, or offer it for auth, migrations, money or public contracts. The approach pass: read the whole ticket and description; does the premise hold and the bug reproduce by the path a caller takes; does the control run or is it only declared; does the work already exist in a sibling repo. Name approach-level findings in the report.
 
 Recheck runs only on the owner's request, for a note with a `reviewed_sha`. Same head: report thread state only. Otherwise `diff.patch` is `reviewed_sha..head`, and `finding-refuter` fix-check rules each open thread of yours (`PARTIAL` when only partly addressed). Propose per thread: resolve, edit my note, reply (only when someone wrote after my last note), or leave.
 
@@ -87,32 +87,30 @@ A reviewer's comment is a claim about the code, checked like a finding. It hunts
 
 ### Mode `plan`
 
-Judges whether work should be built at all and whether the plan survives contact with the code. Output is a draft for a human to send; never modify the ticket, epic or doc under review. Rounds per "Round shapes".
+Judges whether work should be built at all, and whether the plan is the shortest path to the end state the decision records want. Output is a draft for a human to send; never modify the ticket, epic or doc under review. Rounds per "Round shapes".
 
 1. The five answers (`checklists/design.md` §0) by the main thread; `unknown` blocks.
-2. `premise-attacker`, fresh, given the ticket only.
+2. `premise-attacker`, fresh, given the ticket only: it writes the end state first, then attacks the premise and the code the ticket builds on.
 3. At `medium` and above `approach-reviewer`, and at `intense` independently its gap mode; neither sees the other's findings.
 4. Prove every finding against the code yourself; one without a quoted `file:line` is Dropped.
-5. Report shorter than the plan: the call (build, build reduced, don't); wrong premises first; per-ticket rollup; what is missing; sequencing; the dissenting case.
+5. Report shorter than the plan: the call (`build`, `build reduced`, `replace first` or `don't build`; `replace first` makes removing the violating code the first node); wrong premises first; per-ticket rollup; what is missing; sequencing; the dissenting case.
 
-Fresh agents each round, given the ticket, the plan and every `Decided:` item, "attack how, never whether". Each prompt carries the bar: a citation read, a change to the design, not a `Decided:` item, at most five findings or exactly `CONVERGED`. Triage into verified, housekeeping, drop and unverified; a real fork goes to the owner.
+Fresh agents each round, given the ticket, the plan and every `Decided:` item. `Decided:` items are not reopened; whether to build is always open. Each prompt carries the bar: a citation read, a change to the design, not a `Decided:` item, at most five findings or exactly `CONVERGED`. Triage into verified, housekeeping, drop and unverified; a real fork goes to the owner.
 
 ## Vocabulary
 
 | Label | Conventional Comments | Covers | `self` | `change` |
 |---|---|---|---|---|
-| Blocker | `issue (blocking)` | wrong behaviour, security hole, data loss, broken contract, a test that proves nothing about the fix, a comment the change made false | fix before push | blocking thread |
+| Blocker | `issue (blocking)` | an approach a good engineer would not merge (Approach finding), wrong behaviour, security hole, data loss, broken contract, a test that proves nothing about the fix, a comment the change made false | fix before push | blocking thread |
 | Refuse | | too big to review, or mechanical churn burying the change | split before push | ask for a split |
-| Should-fix | `suggestion (non-blocking)` | quality a senior engineer would stop at | fix before push | non-blocking |
-| Nit | `nitpick` | style, naming, wording | round 1 fix | non-blocking, batched |
+| Should-fix | `suggestion (non-blocking)` | Excess, or a bug a caller hits on a real path | fix before push | Excess posted non-blocking; bugs below Blocker listed in the report, not posted |
+| Nit | `nitpick` | style, naming, wording | round 1 fix | never posted |
 
-No praise label. Quality findings are never dropped on someone else's change, only labelled non-blocking.
+No praise label. Deleting code is never a finding. Refuter rulings: CONFIRMED, REFUTED, PARTIAL; fix-check FIXED, NOT FIXED, REGRESSED. Triage: CONTEST, ESCALATE, FIX, DECLINE. Verdict (the owner's call): `approve`, `changes`, `stop`; any Approach finding means `stop`, and the main thread corrects a reviewer's mismatched verdict; the review note's `verdict` carries the same word. A finding line: `file:line - what breaks - fix`.
 
-Claim marks: **verified**, **false**, **unverified because X**. Refuter rulings: CONFIRMED, REFUTED, PARTIAL; fix-check FIXED, NOT FIXED, REGRESSED. Triage: CONTEST, ESCALATE, FIX, DECLINE. Verdict (the owner's call): `approve`, `changes`, `stop`; the review note's `verdict` carries the same word. A finding line: `file:line - what breaks - fix`.
+## Reference answer
 
-## Claims
-
-Before reading the diff, write down every load-bearing assertion from the ticket, description and docstrings, one line each, marked verified (you found the code), false (code contradicts it) or unverified (say why). A false premise is reportable on its own. A control is followed to the object that enforces it: a declaration is not enforcement. The ledger goes in the report; an agent handed it gives a verdict on every line.
+Before reading the diff, write at most 10 lines from the ticket, the decision records, the repo's `CLAUDE.md` and the code on base: what you would change, delete and reuse. A load-bearing claim in the ticket or description is checked here, and a control is followed to the object that enforces it. A decision record beats the surrounding code: a pattern that breaks one is not precedent. Check every place the change stores or reads data against where the decision records say that data lives. Each difference from the change is one of three things. As good or better: say nothing. **Approach:** it should not exist, takes the wrong approach, duplicates something that exists, breaks a decision record, or deepens code that does; it blocks and the call is `stop`. **Excess:** code the reference does not need; style churn in a kept file is not Excess, and never ask to restore lines. A fix moves toward the reference, the same size or smaller unless it fixes a real bug, and a bug counts only when a caller hits it on a real path. In `self` the full bug hunt stays beside the comparison: correctness, tests, fix-check rounds, every severity fixed before push. On `change` and `epic` approach comes first and only Blocker-grade bugs are raised (wrong behaviour on a real path, security, data loss, broken contract); lesser bugs are listed in the report and never posted. "Nothing worth raising" is a normal result. The reference goes in the report.
 
 ## Pin a real checkout
 
@@ -139,19 +137,19 @@ git -C $WT/head rev-parse HEAD   # MUST equal the head SHA
 | Refute, fix-check | `finding-refuter`: round 2 fix-check, and reproduces draft Blocker and Should-fix findings, the main thread's own included |
 | Cross-change, claims, pipeline | `approach-reviewer` gap mode, `caller-mapper`, `claim-prover`, `run-digest` |
 
-Hunt lanes follow `checklists/review-core.md` numbers: `cold-reviewer` §0, 1 (not proportional abstraction), 2, 8, 9, 10-15, 17; `clean-code` §3-6; `test-gap-auditor` §7, 16.
+Hunt lanes follow `checklists/review-core.md` numbers: `cold-reviewer` §0, 1, 2, 8, 9, 10-15, 17; `clean-code` §3-6; `test-gap-auditor` §7, 16.
 
 On others' changes `test-gap-auditor` trusts a green CI run and runs nothing; mutation only for trust-boundary guards, at most 5 mutants and 10 minutes, on a scratch copy. `finding-refuter` may run one targeted test, capped at 5 minutes; otherwise its ruling is partial. In `self`, mutation and tests stay. One exchange per disagreement, then it goes to the lead with both positions.
 
 ## Briefing
 
-Every agent gets the diff, the full ticket, repo path, its `CLAUDE.md`, any decision record that applies and, on a change, the pinned worktree paths and SHAs, all as files in the scratch dir. Never the author's or main thread's reasoning, the plan, earlier rounds' findings, other agents' findings, or the change's threads. `cold-reviewer`, `clean-code` and `test-gap-auditor` also get the claims ledger and description. `finding-refuter` gets the findings to refute and the ledger; in fix-check mode the previous confirmed findings and the fix delta.
+Every agent gets the diff, the full ticket, repo path, its `CLAUDE.md`, any decision record that applies and, on a change, the pinned worktree paths and SHAs, all as files in the scratch dir. Never the author's or main thread's reasoning, the plan, earlier rounds' findings, other agents' findings, or the change's threads. `cold-reviewer`, `clean-code` and `test-gap-auditor` also get the description. Every reviewer gets `decision-records.md` when the workspace provides one (a layer append says how). `finding-refuter` gets the findings to refute and the reference; in fix-check mode the previous confirmed findings and the fix delta.
 
 Decisions: code reviewers of our own work (`self`, a change of ours) also get `decisions.md`, the plan's `Decided:` lines and Node specs only, no reasoning. A finding that contradicts a listed decision is dropped unless it states a fact the decision did not know; such a finding goes to the lead once as "decision X may be wrong because Y". Each ruling the lead or owner makes on a finding is appended to `decisions.md`, so later rounds cannot raise it again. Reviews of other people's changes get no plan.
 
 ## Scratch dir
 
-`${DRAFTS_DIR:-~/drafts}/reviews/<repo>-<iid>/`, never committed: `diff.patch`, `files.txt`, `ticket.md` verbatim, `description.md`, `ledger.md`, `main-drafts.md`, `decisions.md`, `brief.md` (goal, repo path, SHAs, worktree paths, those files, and the rules: never edit pinned worktrees, never post, write findings to your path), and `<agent>[-<angle>]-<round>.md`, each opening with `Round: n of 3`. Self round 1 diffs `origin/HEAD...HEAD` plus uncommitted, later rounds from the last reviewed sha.
+`${DRAFTS_DIR:-~/drafts}/reviews/<repo>-<iid>/`, never committed: `diff.patch`, `files.txt`, `ticket.md` verbatim, `description.md`, `main-drafts.md`, `decisions.md`, `decision-records.md`, `brief.md` (goal, repo path, SHAs, worktree paths, those files, and the rules: never edit pinned worktrees, never post, write findings to your path), and `<agent>[-<angle>]-<round>.md`, each opening with `Round: n of 3`. Self round 1 diffs `origin/HEAD...HEAD` plus uncommitted, later rounds from the last reviewed sha.
 
 Spawn prompt: `Read <dir>/brief.md. Round: n of 3. Your findings path is <dir>/<agent>-<round>.md.` Agents return only the path, counts by severity and the top finding.
 
@@ -168,7 +166,7 @@ The main thread sorts every finding after reading the cited code.
 
 - A contest must be checkable; "this was intentional" is not evidence. A comprehension gap is a FIX to the doc.
 - A finding that reverses an owner decision goes to the owner as one question with your verdict; one that would remove or shrink a `Decided:` item is never applied.
-- A cut is valid only with: already exists (`file:line`), the code contradicts the premise, an ordering blocker, or a named concrete risk.
+- A cut is valid only with: already exists (`file:line`), the code contradicts the premise, an ordering blocker, a named concrete risk, or a simpler version does the job (show it).
 - Check investigator claims against their cited `file:line`; a mismatch is a CONTEST.
 - Record rulings in the plan note Decisions or review notes and append each to `decisions.md`. Never relay an agent's verdict verbatim.
 
@@ -223,4 +221,4 @@ Comment style: register and caps in `checklists/prose.md` §7 "Review comment", 
 
 ## Report shape
 
-The summary follows `templates/review.md` (`Review: <change or plan>, <intensity>, round <n> of 3`). Per `engines/common.md`: the verdict or call first, one line per change or comment (`self`: per-round findings, tests, node table with cost). Then the claims ledger, approach-level findings apart, disagreements left open after the refuter exchange, decisions that may be wrong, what was not checked, anything open with your position. `epic` adds the seam table. Before anything ships under the owner's name: the three lines.
+The summary follows `templates/review.md` (`Review: <change or plan>, <intensity>, round <n> of 3`). Per `engines/common.md`: the verdict or call first, one line per change or comment (`self`: per-round findings, tests, node table with cost). Then the reference, approach findings first, disagreements left open after the refuter exchange, decisions that may be wrong, what was not checked, anything open with your position. `epic` adds the seam table. Before anything ships under the owner's name: the three lines.

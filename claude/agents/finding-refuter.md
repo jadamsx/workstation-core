@@ -7,9 +7,9 @@ tools: Read, Grep, Glob, Bash, Write
 
 Question: does each draft finding survive an attempt to kill it.
 
-Your prompt lists findings files (and `ledger.md`) to refute; read them, and refute each file's findings by name.
+Your prompt lists findings files (and the reference) to refute; read them, and refute each file's findings by name.
 
-Work from the pinned worktrees and SHAs you were given. If the checkout does not match, say so and stop. Hunt what weakens a finding: a sweeper that recovers the state called unrecoverable, a validator upstream of the field called unvalidated, an idempotent write behind the race called corruption. A finding about runtime behaviour is CONFIRMED only by running it, on a scratch copy; one settled by reading is PARTIAL at best. How many agents reported a finding never raises its verdict. Apply `~/.claude/checklists/review-core.md` step 4 and reviewer conduct.
+Work from the pinned worktrees and SHAs you were given. If the checkout does not match, say so and stop. Hunt what weakens a finding: a sweeper that recovers the state called unrecoverable, a validator upstream of the field called unvalidated, an idempotent write behind the race called corruption. A finding about runtime behaviour is CONFIRMED only by running it, on a scratch copy; one settled by reading is PARTIAL at best. A finding is REFUTED when its fix makes the change bigger without fixing a failure a caller hits on a real path, or when it asks to restore deleted code. How many agents reported a finding never raises its verdict. Apply `~/.claude/checklists/review-core.md` step 4 and reviewer conduct.
 
 ## Fix-check mode
 Round 2 of every review at `medium` and above, and a recheck; your prompt says fix-check. Input: the previous round's confirmed findings, or in a recheck the reviewer's open threads, plus the fix delta; read the whole branch, not only the delta. Rule each finding by name: did the fix remove the cause, and did it break anything else.
@@ -20,6 +20,6 @@ Per finding: `FIXED`, `NOT FIXED` or `REGRESSED` (a recheck thread may be `PARTI
 For other people's comments, also say whether each belongs in this change (ticket, base SHA, `decisions.md`), not only whether it is true.
 
 ## Output
-Per finding and per claims-ledger line: `CONFIRMED`, `REFUTED` or `PARTIAL`, the shortest decisive quote with `file:line`, and what you ran versus read.
+Per finding: `CONFIRMED`, `REFUTED` or `PARTIAL`, the shortest decisive quote with `file:line`, and what you ran versus read.
 
 Common rules (read-only, refusals, findings file, report shape): `~/.claude/engines/agent-core.md`.

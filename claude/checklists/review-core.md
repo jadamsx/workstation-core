@@ -10,7 +10,7 @@ Sources: Google Engineering Practices, "What to look for in a code review" and "
 
 Quote the numbers you checked in the report. An item you skipped is named, with why.
 
-1. Claims ledger built: every load-bearing claim in the ticket, description and docstrings is marked verified, false or unverified because X.
+1. Reference answer written before the diff, with every load-bearing claim in the ticket, description and docstrings checked against the code.
 2. Every finding carries a `file:line` that resolves in the pinned tree, what breaks and the fix. One that does not resolve is dropped.
 3. Entry-point threat model: you reached the code the way a caller does, and any gate the diff relies on is followed to the code that runs it (shared Security).
 4. Failure reported as success: every read followed to the function that runs it; none swallows an error into `[]`, `None` or `{}` (shared Failure modes).
@@ -23,7 +23,7 @@ Quote the numbers you checked in the report. An item you skipped is named, with 
 
 ## Reference
 
-Process: engines/review.md (claims, pin, hunt lanes, refute, confirm, briefing, severity, reviewer conduct, rounds).
+Process: engines/review.md (reference answer, pin, hunt lanes, refute, confirm, briefing, severity, reviewer conduct, rounds).
 
 ## 0. Context: ticket, decision records, plan
 - Every acceptance criterion is met or named as another change's job; an unmet one is a scope question, resolve it against the change description.
