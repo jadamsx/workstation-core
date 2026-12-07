@@ -106,7 +106,7 @@ Fresh agents each round, given the ticket, the plan and every `Decided:` item. `
 | Should-fix | `suggestion (non-blocking)` | Excess, or a bug a caller hits on a real path | fix before push | non-blocking |
 | Nit | `nitpick` | style, naming, wording | round 1 fix | never posted |
 
-No praise label. Deleting code is never a finding. Refuter rulings: CONFIRMED, REFUTED, PARTIAL; fix-check FIXED, NOT FIXED, REGRESSED. Triage: CONTEST, ESCALATE, FIX, DECLINE. Verdict (the owner's call): `approve`, `changes`, `stop`; the review note's `verdict` carries the same word. A finding line: `file:line - what breaks - fix`.
+No praise label. Deleting code is never a finding. Refuter rulings: CONFIRMED, REFUTED, PARTIAL; fix-check FIXED, NOT FIXED, REGRESSED. Triage: CONTEST, ESCALATE, FIX, DECLINE. Verdict (the owner's call): `approve`, `changes`, `stop`; any Approach finding means `stop`, and the main thread corrects a reviewer's mismatched verdict; the review note's `verdict` carries the same word. A finding line: `file:line - what breaks - fix`.
 
 ## Reference answer
 
