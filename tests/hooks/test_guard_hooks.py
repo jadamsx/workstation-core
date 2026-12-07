@@ -383,6 +383,20 @@ class RmGuardTest(unittest.TestCase):
                     self.assertEqual(result.returncode, 2)
                     self.assertIn("credentials", result.stderr)
 
+    def test_credential_dirs_denied_with_quotes_slashes_and_case(self) -> None:
+        for cmd in [
+            'cat "$HOME"/.ssh/id_rsa',
+            'cat "${HOME}"/.aws/x',
+            "cat ~//.ssh",
+            "cat ~/./.ssh",
+            "cat $HOME/.config/./gcloud",
+            "cat ~/.SSH",
+        ]:
+            with self.subTest(cmd=cmd):
+                result = self.bash(cmd)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("credentials", result.stderr)
+
     def test_commands_not_naming_credential_dirs_allowed(self) -> None:
         for cmd in [
             "ssh host",

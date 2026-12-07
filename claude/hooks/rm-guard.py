@@ -30,7 +30,11 @@ RM_RF_MESSAGE = "Never write rm -rf; move it to ~/.Trash instead."
 FAILED_MESSAGE = "rm-guard failed unexpectedly ({}); the call is denied until the hook is fixed."
 CREDENTIAL_MESSAGE = "Commands naming ~/.ssh, ~/.aws or ~/.config/gcloud are blocked: those folders hold credentials."
 HOME_SPELLING = r"(?:~|\$HOME|\$\{HOME\}|" + re.escape(os.path.expanduser("~")) + ")"
-CREDENTIAL_DIRS = re.compile(HOME_SPELLING + r"/\.(?:ssh|aws|config/gcloud)(?![\w.-])")
+PATH_SEP = r"/+(?:\./+)*"
+CREDENTIAL_DIRS = re.compile(
+    HOME_SPELLING + r"[\"']?" + PATH_SEP + r"\.(?:ssh|aws|config" + PATH_SEP + r"gcloud)(?![\w.-])",
+    re.IGNORECASE,
+)
 
 
 def tokens(segment: str) -> list[str]:
