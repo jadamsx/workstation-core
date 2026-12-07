@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Block destructive commands: recursive `rm` outside throwaway locations, `rm -rf` in any form,
-force pushes and `git reset --hard`.
+force pushes and `git reset --hard`, and any command that names ~/.ssh, ~/.aws or ~/.config/gcloud.
 
 `git push` with `--force-with-lease` or `--force-if-includes` is allowed.
 
@@ -28,6 +28,9 @@ GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 GIT_DENIED = "git {} is blocked; do it by hand if it is really meant."
 RM_RF_MESSAGE = "Never write rm -rf; move it to ~/.Trash instead."
 FAILED_MESSAGE = "rm-guard failed unexpectedly ({}); the call is denied until the hook is fixed."
+CREDENTIAL_MESSAGE = "Commands naming ~/.ssh, ~/.aws or ~/.config/gcloud are blocked: those folders hold credentials."
+HOME_SPELLING = r"(?:~|\$HOME|\$\{HOME\}|" + re.escape(os.path.expanduser("~")) + ")"
+CREDENTIAL_DIRS = re.compile(HOME_SPELLING + r"/\.(?:ssh|aws|config/gcloud)(?![\w.-])")
 
 
 def tokens(segment: str) -> list[str]:
@@ -246,6 +249,8 @@ def main() -> None:
     tool_input = payload.get("tool_input") or {}
     command = tool_input.get("command", "")
     try:
+        if CREDENTIAL_DIRS.search(command):
+            deny(CREDENTIAL_MESSAGE)
         command = strip_heredocs(command)
         rm_rf = has_rm_rf(command)
     except Exception as exc:

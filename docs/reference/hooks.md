@@ -6,7 +6,7 @@ Hooks are scripts in `claude/hooks/`. The settings wire them to tool events, and
 | --- | --- | --- |
 | `pre-commit-guard.py` | Before Bash | `git commit`, `gh pr create` or `edit`, `glab mr create` or `update` when the staged diff holds AI-style comments, the repo has no pre-commit git hook and `pre-commit install` fails, or the change title or description breaks the rules in `hooks.d` |
 | `pre-push-guard.py` | Before Bash | A real `git push` command (the first word of a command part, never text inside a heredoc or quoted string) until the project's pre-commit hooks pass on the diff |
-| `rm-guard.py` | Before Bash | Recursive `rm` outside `$TMPDIR`, the drafts folder, `~/.cache`, a repo's `.claude/worktrees/*` and build folders such as `node_modules` and `dist`; `rm` with recursive and force flags in any form (quoted text and heredoc bodies are not commands); `git push --force` (also `-f` and `+ref`) and `git reset --hard`. `--force-with-lease` and `--force-if-includes` pass |
+| `rm-guard.py` | Before Bash | Any command naming `~/.ssh`, `~/.aws` or `~/.config/gcloud` in any spelling (`~`, `$HOME`, `${HOME}`, absolute home path). Recursive `rm` outside `$TMPDIR`, the drafts folder, `~/.cache`, a repo's `.claude/worktrees/*` and build folders such as `node_modules` and `dist`; `rm` with recursive and force flags in any form (quoted text and heredoc bodies are not commands); `git push --force` (also `-f` and `+ref`) and `git reset --hard`. `--force-with-lease` and `--force-if-includes` pass |
 | `env-file-guard.py` | Before Edit, Write | Edits to real `.env.*` files. `.env.example`, `.sample` and `.template` stay editable |
 | `drafts-layout-guard.py` | Before Edit, Write | Writes under the drafts or notes folder whose first path part is not allowed, and writes under retired paths |
 | `shared-env-guard.py` | Before the Playwright navigate, type, fill, evaluate and upload tools | Typing, filling or uploading while the page sits on a host in `shared-envs.txt` |
@@ -16,7 +16,7 @@ Hooks are scripts in `claude/hooks/`. The settings wire them to tool events, and
 
 ## Permission rules
 
-`claude/settings.base.json` denies these commands outright: `git push -f`, `git reset --hard`, `git clean`, `docker system prune`, `kubectl` on a prod context, and reads of `~/.ssh` and `~/.aws`. `glab mr merge` asks first.
+`claude/settings.base.json` denies these commands outright: `git push -f`, `git reset --hard`, `git clean`, `docker system prune`, `kubectl` on a prod context, and reads of `~/.ssh`, `~/.aws` and `~/.config/gcloud`. `glab mr merge` asks first.
 
 ## Hook data in `hooks.d`
 

@@ -373,6 +373,26 @@ class RmGuardTest(unittest.TestCase):
             with self.subTest(cmd=cmd):
                 self.assertEqual(self.bash(cmd).returncode, 0)
 
+    def test_credential_dirs_denied_in_any_spelling(self) -> None:
+        home = str(Path.home())
+        for rel in [".ssh/config", ".aws/credentials", ".config/gcloud/configurations/config_default"]:
+            for spelling in ["~", "$HOME", "${HOME}", home]:
+                cmd = f"cat {spelling}/{rel}"
+                with self.subTest(cmd=cmd):
+                    result = self.bash(cmd)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("credentials", result.stderr)
+
+    def test_commands_not_naming_credential_dirs_allowed(self) -> None:
+        for cmd in [
+            "ssh host",
+            "git fetch",
+            "gcloud config list",
+            "cat ~/.sshd_config",
+        ]:
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.bash(cmd).returncode, 0)
+
     def test_non_bash_tool_ignored(self) -> None:
         result = run_hook(
             "rm-guard.py", {"tool_name": "Read", "tool_input": {"command": RM_RF + " /"}}
