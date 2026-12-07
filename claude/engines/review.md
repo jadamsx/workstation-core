@@ -103,7 +103,7 @@ Fresh agents each round, given the ticket, the plan and every `Decided:` item. `
 |---|---|---|---|---|
 | Blocker | `issue (blocking)` | an approach a good engineer would not merge (Approach finding), wrong behaviour, security hole, data loss, broken contract, a test that proves nothing about the fix, a comment the change made false | fix before push | blocking thread |
 | Refuse | | too big to review, or mechanical churn burying the change | split before push | ask for a split |
-| Should-fix | `suggestion (non-blocking)` | Excess, or a bug a caller hits on a real path | fix before push | non-blocking |
+| Should-fix | `suggestion (non-blocking)` | Excess, or a bug a caller hits on a real path | fix before push | Excess posted non-blocking; bugs below Blocker listed in the report, not posted |
 | Nit | `nitpick` | style, naming, wording | round 1 fix | never posted |
 
 No praise label. Deleting code is never a finding. Refuter rulings: CONFIRMED, REFUTED, PARTIAL; fix-check FIXED, NOT FIXED, REGRESSED. Triage: CONTEST, ESCALATE, FIX, DECLINE. Verdict (the owner's call): `approve`, `changes`, `stop`; any Approach finding means `stop`, and the main thread corrects a reviewer's mismatched verdict; the review note's `verdict` carries the same word. A finding line: `file:line - what breaks - fix`.
