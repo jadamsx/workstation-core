@@ -151,34 +151,8 @@
     }
   },
   "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true,
+    "enabled": false,
     "allowUnsandboxedCommands": false,
-    "excludedCommands": [
-      "herdr *",
-      "ps *",
-      "shell-reap *",
-      "gh *",
-      "launchctl *",
-      "git fetch*",
-      "git push*",
-      "git pull*",
-      "git clone*",
-      "git ls-remote*",
-      "git init*",
-      "git config*",
-      "git worktree*",
-      "workstation-build *",
-      "~/.local/share/workstation/build/install.sh *",
-      "git -C * worktree*",
-      "git -C * fetch*",
-      "git -C * pull*",
-      "git -C * push*",
-      "git -C * ls-remote*",
-      "git -C * clone*",
-      "git -C * init*",
-      "git -C * config*"
-    ],
     "filesystem": {
       "allowWrite": [
         "~/notes",

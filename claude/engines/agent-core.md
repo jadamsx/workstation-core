@@ -16,13 +16,12 @@ Every spawned agent loads this file.
 - Say what you ran versus what you only read, and what you could not check.
 
 ## Shell
-- Never set `dangerouslyDisableSandbox` pre-emptively. After a real denial retry once unsandboxed, never for `rm`, `cp` or `mv` outside allow paths, `curl`, `wget`, `ssh`, `scp`, anything touching `~/.ssh`, `~/.aws`, credentials or `~/.claude.json`, `osascript`, `open`, `sudo`, `chmod` or `kill`. If the retry is blocked or would prompt, report a decision and never wait on a prompt. Never use it for `ps` or `kill`: to stop a stuck shell run `shell-reap <pid>`.
+- To stop a stuck shell run `shell-reap <pid>`; never `kill`.
 - A search that may find nothing ends in `|| true`; a final step whose non-zero exit is only a result ends in `; true`.
 - Check a path exists before `ls`, `cat` or `rg` on it.
 - macOS `sed -i` needs `sed -i ''`; use python, or better the Edit tool.
 - Never use `rm -r` or `herdr workspace close`; hooks block them.
 - Never write `rm -rf` in any command, even quoted or as test text: Claude Code prompts on it even in bypass mode. Move things to `~/.Trash` instead.
-- Escape the sandbox only when a command fails on sandbox limits; `rm -rf` and the settings deny list stay blocked. Otherwise ask the lead.
 - Never `git stash`: commit the work, or use a worktree. `git stash list` and `git stash show` are read-only and allowed.
 - Never `sleep` or poll in a loop: run the command with `run_in_background` and wait for its notice.
 - Every commit and change title starts with a gitmoji.

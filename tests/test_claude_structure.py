@@ -164,16 +164,16 @@ class Intensity(unittest.TestCase):
 
 
 TEXT_ONLY_AGENTS = {"comprehension-cutter", "change-reader", "done-check", "code-locator", "caller-mapper", "researcher"}
-UNSANDBOXED = ["git init*", "git config*", "git worktree*", "git clone*", "launchctl *", "workstation-build *", "~/.local/share/workstation/build/install.sh *", "git -C * worktree*", "git -C * fetch*"]
+SETUP_COMMANDS = ["git init*", "git config*", "git worktree*", "git clone*", "launchctl *", "workstation-build *", "~/.local/share/workstation/build/install.sh *", "git -C * worktree*", "git -C * fetch*"]
 
 
 class SandboxAndToolsTests(unittest.TestCase):
-    def test_setup_commands_run_unsandboxed_with_no_prompt(self) -> None:
+    def test_setup_commands_run_with_no_prompt(self) -> None:
         import json
 
         settings = json.loads((CLAUDE / "settings.base.json").read_text())
-        for command in UNSANDBOXED:
-            self.assertIn(command, settings["sandbox"]["excludedCommands"])
+        self.assertFalse(settings["sandbox"]["enabled"])
+        for command in SETUP_COMMANDS:
             self.assertIn(f"Bash({command})", settings["permissions"]["allow"])
         for command in ("git add*", "git commit*", "git status*", "git diff*", "git log*"):
             self.assertIn(f"Bash({command})", settings["permissions"]["allow"])

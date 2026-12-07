@@ -3,9 +3,9 @@
 
 Subagents never run on the session model; they burn the usage budget.
 An agent whose definition pins a `model:` may omit `model` (the pin applies) or repeat it.
-Opus is allowed by explicit override only for the agents in MODEL_CONFIG["opus_override"]. Agents without a
-pin must name sonnet or haiku, except the built-ins in BUILTIN_DEFAULT_SONNET: with no `model` the
-hook injects the mapped model (haiku for explore, else sonnet) through updatedInput. Forks always inherit and pass.
+Opus is allowed by explicit override only for the agents in MODEL_CONFIG["opus_override"]. With no `model`
+the hook injects the mapped model (haiku for explore, else sonnet) through updatedInput: BUILTIN_DEFAULT_SONNET for
+built-ins, sonnet for any other unpinned agent. Forks always inherit and pass.
 """
 
 from __future__ import annotations
@@ -89,6 +89,8 @@ def main() -> None:
         allow_with_default(tool_input, BUILTIN_DEFAULT_SONNET[agent.lower()])
     if pin and model in (None, pin):
         sys.exit(0)
+    if model is None:
+        allow_with_default(tool_input, "sonnet")
     if model == "opus" and name in OPUS_OVERRIDE:
         sys.exit(0)
     if model in CHEAP:

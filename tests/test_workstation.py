@@ -302,12 +302,11 @@ class BaseSettingsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.base = json.loads((REPO / "claude" / "settings.base.json").read_text())
 
-    def test_only_git_network_commands_skip_the_sandbox(self) -> None:
-        excluded = self.base["sandbox"]["excludedCommands"]
-        for cmd in ("ps *", "shell-reap *", "gh *", "launchctl *", "git fetch*", "git push*", "git pull*", "git clone*", "git ls-remote*"):
-            self.assertIn(cmd, excluded)
-        self.assertNotIn("git *", excluded)
-        self.assertNotIn("kill *", excluded)
+    def test_sandbox_is_off(self) -> None:
+        sandbox = self.base["sandbox"]
+        self.assertFalse(sandbox["enabled"])
+        self.assertNotIn("excludedCommands", sandbox)
+        self.assertNotIn("autoAllowBashIfSandboxed", sandbox)
 
     def test_git_state_and_caches_are_writable_in_the_sandbox(self) -> None:
         writable = self.base["sandbox"]["filesystem"]["allowWrite"]

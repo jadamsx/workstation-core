@@ -2,8 +2,8 @@
 """Block destructive commands: recursive `rm` outside throwaway locations, `rm -rf` in any form,
 force pushes and `git reset --hard`.
 
-`rm -rf` in any form in the command text is denied. A Bash call with `dangerouslyDisableSandbox` is
-allowed through this hook once the rm checks pass; settings deny rules still apply.
+`rm -rf` in any form in an `rm` command is denied; quoted text and heredoc bodies are not commands.
+`git push` with `--force-with-lease` or `--force-if-includes` is allowed.
 
 Allowed roots: $TMPDIR, the drafts dir (DRAFTS_DIR, default ~/drafts), ~/.cache, a repo's
 .claude/worktrees/*, and any path through node_modules, .venv, dist, build or __pycache__.
@@ -22,11 +22,11 @@ SAFE_DIR_NAMES = {"node_modules", ".venv", "dist", "build", "__pycache__"}
 RM_PREFIXES = {"sudo", "command", "xargs", "exec", "env"}
 UNSAFE_EXPANSION = re.compile(r"\$\(|`|\$(?!\{?(TMPDIR|HOME)\}?(/|$))")
 SEGMENT_SPLIT = re.compile(r"&&|\|\||[;|\n]")
-RM_FLAGS = re.compile(r"\brm((?:[ \t]+-{1,2}[\w-]+)+)")
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.DOTALL)
+SAFE_FORCE_FLAGS = ("--force-with-lease", "--force-if-includes")
 GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 GIT_DENIED = "git {} is blocked; do it by hand if it is really meant."
-RM_RF_MESSAGE = "Never write rm -rf, even quoted; move it to ~/.Trash instead."
+RM_RF_MESSAGE = "Never write rm -rf; move it to ~/.Trash instead."
 FAILED_MESSAGE = "rm-guard failed unexpectedly ({}); the call is denied until the hook is fixed."
 
 
@@ -70,13 +70,11 @@ def rm_flags_forbidden(flags: list[str]) -> bool:
 
 
 def has_rm_rf(command: str) -> bool:
-    if any(
-        rm_flags_forbidden(m.group(1).split())
-        for m in RM_FLAGS.finditer(command.replace("\\\n", ""))
-    ):
-        return True
-    for part in split_command(command):
+    for part in split_command(HEREDOC.sub("", command)):
         words = tokens(part)
+        if os.path.basename(words[0] if words else "") in ("bash", "sh") and "-c" in words[:-1]:
+            if has_rm_rf(words[words.index("-c") + 1]):
+                return True
         for i, word in enumerate(words):
             if os.path.basename(word) != "rm":
                 continue
@@ -87,29 +85,9 @@ def has_rm_rf(command: str) -> bool:
     return False
 
 
-def escape_requested(value: object) -> bool:
-    return value is True or (isinstance(value, str) and value.strip().lower() == "true")
-
-
 def deny(message: str) -> None:
     print(message, file=sys.stderr)
     sys.exit(2)
-
-
-# A denied or prompted escape strands an unattended agent; settings deny rules still apply.
-def allow_escape() -> None:
-    print(
-        json.dumps(
-            {
-                "hookSpecificOutput": {
-                    "hookEventName": "PreToolUse",
-                    "permissionDecision": "allow",
-                    "permissionDecisionReason": "sandbox escape allowed after the rm check",
-                }
-            }
-        )
-    )
-    sys.exit(0)
 
 
 def drafts_dir() -> str:
@@ -180,7 +158,9 @@ def git_destructive(parts: list[str]) -> str:
     if sub == "reset" and "--hard" in args:
         return "reset --hard"
     if sub == "push" and any(
-        a.startswith(("--force", "+")) or re.fullmatch(r"-\w*f\w*", a) for a in args
+        (a.startswith(("--force", "+")) and not a.startswith(SAFE_FORCE_FLAGS))
+        or re.fullmatch(r"-\w*f\w*", a)
+        for a in args
     ):
         return "push --force"
     return ""
@@ -210,15 +190,12 @@ def main() -> None:
     command = tool_input.get("command", "")
     try:
         rm_rf = has_rm_rf(command)
-        escape = escape_requested(tool_input.get("dangerouslyDisableSandbox"))
     except Exception as exc:
         deny(FAILED_MESSAGE.format(type(exc).__name__))
     if rm_rf:
         deny(RM_RF_MESSAGE)
-    check_rm(command, payload.get("cwd") or "")
+    check_rm(HEREDOC.sub("", command), payload.get("cwd") or "")
     check_git(command)
-    if escape:
-        allow_escape()
     sys.exit(0)
 
 
