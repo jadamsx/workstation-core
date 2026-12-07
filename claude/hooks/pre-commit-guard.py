@@ -264,6 +264,16 @@ def command_cwd(command: str, cwd: str, checked: re.Pattern[str]) -> str:
     return cwd
 
 
+def install_precommit(cwd: str) -> bool:
+    try:
+        subprocess.run(
+            ["pre-commit", "install"], cwd=cwd, capture_output=True, timeout=60, check=True
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return precommit_installed(cwd)
+
+
 def check_commit(command: str, cwd: str) -> list[str]:
     errors = []
     msg_match = re.search(r"-m\s+(?:\"([^\"]+)\"|'([^']+)')", command)
@@ -276,10 +286,10 @@ def check_commit(command: str, cwd: str) -> list[str]:
             )
         if COMMIT_FORBIDS_TICKET and COMMIT_TICKET_RE.search(msg):
             errors.append(f"Commit messages carry no ticket key. Got: {msg[:80]!r}.")
-    if not precommit_installed(cwd):
+    if not precommit_installed(cwd) and not install_precommit(cwd):
         errors.append(
-            "This repo has .pre-commit-config.yaml but the pre-commit git hook is not installed, so "
-            "the commit would skip its checks. Run `pre-commit install`, then retry."
+            "This repo has .pre-commit-config.yaml but the pre-commit git hook is not installed, and "
+            "`pre-commit install` failed, so the commit would skip its checks. Install pre-commit, then retry."
         )
     smells = staged_comment_smells(cwd)
     if smells:

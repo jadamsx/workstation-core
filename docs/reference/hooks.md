@@ -4,19 +4,19 @@ Hooks are scripts in `claude/hooks/`. The settings wire them to tool events, and
 
 | Hook | Event and tool | What it blocks or does |
 | --- | --- | --- |
-| `pre-commit-guard.py` | Before Bash | `git commit`, `gh pr create` or `edit`, `glab mr create` or `update` when the staged diff holds AI-style comments, the repo has no pre-commit git hook, or the change title or description breaks the rules in `hooks.d` |
+| `pre-commit-guard.py` | Before Bash | `git commit`, `gh pr create` or `edit`, `glab mr create` or `update` when the staged diff holds AI-style comments, the repo has no pre-commit git hook and `pre-commit install` fails, or the change title or description breaks the rules in `hooks.d` |
 | `pre-push-guard.py` | Before Bash | A real `git push` command (the first word of a command part, never text inside a heredoc or quoted string) until the project's pre-commit hooks pass on the diff |
-| `rm-guard.py` | Before Bash | Recursive `rm` outside `$TMPDIR`, the drafts folder, `~/.cache`, a repo's `.claude/worktrees/*` and build folders such as `node_modules` and `dist`; `rm` with recursive and force flags anywhere in the command text, even quoted; `git push --force` (also `-f` and `+ref`) and `git reset --hard`. A `dangerouslyDisableSandbox` call is allowed once these checks pass; settings deny rules still apply |
+| `rm-guard.py` | Before Bash | Recursive `rm` outside `$TMPDIR`, the drafts folder, `~/.cache`, a repo's `.claude/worktrees/*` and build folders such as `node_modules` and `dist`; `rm` with recursive and force flags in any form (quoted text and heredoc bodies are not commands); `git push --force` (also `-f` and `+ref`) and `git reset --hard`. `--force-with-lease` and `--force-if-includes` pass |
 | `env-file-guard.py` | Before Edit, Write | Edits to real `.env.*` files. `.env.example`, `.sample` and `.template` stay editable |
 | `drafts-layout-guard.py` | Before Edit, Write | Writes under the drafts or notes folder whose first path part is not allowed, and writes under retired paths |
 | `shared-env-guard.py` | Before the Playwright navigate, type, fill, evaluate and upload tools | Typing, filling or uploading while the page sits on a host in `shared-envs.txt` |
-| `agent-model-gate.py` | Before Agent | A subagent spawn that would run on the session model or the wrong model for the agent |
+| `agent-model-gate.py` | Before Agent | A subagent spawn that would run on the session model or the wrong model for the agent. An unpinned agent gets `sonnet` injected (`haiku` for the built-in `explore`) |
 | `notes-lint-guard.py` | After Edit, Write | Nothing. It runs `notes-lint` on a note you just wrote and hands failures back to Claude |
 | `project-context.py` | Session start | Nothing. It loads the project's index note into the session, capped at 4000 characters |
 
 ## Permission rules
 
-`claude/settings.base.json` denies these commands outright: force pushes, `git reset --hard`, `git clean`, `docker system prune`, `kubectl` on a prod context, and reads of `~/.ssh` and `~/.aws`. `glab mr merge` asks first.
+`claude/settings.base.json` denies these commands outright: `git push -f`, `git reset --hard`, `git clean`, `docker system prune`, `kubectl` on a prod context, and reads of `~/.ssh` and `~/.aws`. `glab mr merge` asks first.
 
 ## Hook data in `hooks.d`
 

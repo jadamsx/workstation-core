@@ -86,7 +86,7 @@ class CommitGuardTest(unittest.TestCase):
         self.repo = Path(tmp.name)
         subprocess.run(["git", "init", "-q"], cwd=self.repo, check=True)
 
-    def commit(self, message: str) -> subprocess.CompletedProcess:
+    def commit(self, message: str, env: dict | None = None) -> subprocess.CompletedProcess:
         command = 'git commit -m "' + message + '"'
         return run_hook(
             "pre-commit-guard.py",
@@ -95,14 +95,32 @@ class CommitGuardTest(unittest.TestCase):
                 "cwd": str(self.repo),
                 "tool_input": {"command": command},
             },
+            env,
+        )
+
+    def commit_with_fake_pre_commit(self, script: str) -> subprocess.CompletedProcess:
+        (self.repo / ".pre-commit-config.yaml").write_text("repos: []\n")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        fake = Path(tmp.name) / "pre-commit"
+        fake.write_text(f"#!/bin/sh\n{script}\n")
+        fake.chmod(0o755)
+        return self.commit(
+            "Sum token usage", {"PATH": f"{tmp.name}:{os.environ['PATH']}"}
         )
 
     def test_plain_message_allowed_by_default(self) -> None:
         self.assertEqual(self.commit("Sum token usage across calls").returncode, 0)
 
-    def test_precommit_config_without_installed_hook_blocked(self) -> None:
-        (self.repo / ".pre-commit-config.yaml").write_text("repos: []\n")
-        result = self.commit("Sum token usage")
+    def test_precommit_hook_installed_before_commit_checks(self) -> None:
+        result = self.commit_with_fake_pre_commit(
+            "mkdir -p .git/hooks && touch .git/hooks/pre-commit"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.repo / ".git/hooks/pre-commit").is_file())
+
+    def test_precommit_install_failure_blocked(self) -> None:
+        result = self.commit_with_fake_pre_commit("exit 1")
         self.assertEqual(result.returncode, 2)
         self.assertIn("pre-commit install", result.stderr)
 
@@ -223,15 +241,10 @@ class SharedEnvGuardTest(unittest.TestCase):
 
 
 class RmGuardTest(unittest.TestCase):
-    def bash(
-        self, command: str, cwd: str = "/work", escape: object = False
-    ) -> subprocess.CompletedProcess:
-        tool_input: dict = {"command": command}
-        if escape:
-            tool_input["dangerouslyDisableSandbox"] = escape
+    def bash(self, command: str, cwd: str = "/work") -> subprocess.CompletedProcess:
         return run_hook(
             "rm-guard.py",
-            {"tool_name": "Bash", "tool_input": tool_input, "cwd": cwd},
+            {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": cwd},
             {"DRAFTS_DIR": str(Path.home() / "drafts")},
         )
 
@@ -282,14 +295,13 @@ class RmGuardTest(unittest.TestCase):
         ]:
             self.assertEqual(self.bash(cmd).returncode, 0, cmd)
 
-    def test_rm_rf_denied_anywhere_in_text(self) -> None:
+    def test_rm_rf_denied_in_rm_commands(self) -> None:
         for cmd in [
             RM_RF + " $TMPDIR/x",
-            f"echo '{RM_RF} /'",
             "rm " + "-fr dist",
             "rm " + "-r -f dist",
             "rm " + "--recursive --force dist",
-            f"cat <<EOF\n{RM_RF} x\nEOF",
+            f'bash -c "{RM_RF} x"',
             f"ls # {RM_RF}",
             "rm x " + "-rf",
             "rm " + "-R x -f",
@@ -306,19 +318,35 @@ class RmGuardTest(unittest.TestCase):
             self.assertEqual(result.returncode, 2, cmd)
             self.assertIn("move it to ~/.Trash", result.stderr)
 
+    def test_rm_rf_text_that_is_not_a_command_allowed(self) -> None:
+        for cmd in [
+            f"echo '{RM_RF} /'",
+            f"rg '{RM_RF}' claude/hooks",
+            f'git commit -m "never {RM_RF}"',
+            f"cat <<EOF\n{RM_RF} x\nEOF",
+        ]:
+            self.assertEqual(self.bash(cmd).returncode, 0, cmd)
+
+    def test_shell_wrapped_and_heredoc_fed_commands_denied(self) -> None:
+        for cmd in [
+            f"bash <<'EOF'\n{RM_RF} x\nEOF",
+            f"cat <<EOF | sh\n{RM_RF} x\nEOF",
+            f"bash -lc '{RM_RF} x'",
+            f"zsh -c '{RM_RF} x'",
+            "eval 'git push -f'",
+            "bash -lc 'git push --force'",
+            "bash <<EOF\ngit push -f\nEOF",
+            f"echo '<<X'; {RM_RF} x",
+        ]:
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.bash(cmd).returncode, 2)
+
     def test_unexpected_error_in_new_checks_fails_closed(self) -> None:
         result = run_hook(
             "rm-guard.py", {"tool_name": "Bash", "tool_input": {"command": 5}}
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("rm-guard failed", result.stderr)
-
-    def test_sandbox_escape_allowed_after_rm_check(self) -> None:
-        result = self.bash("git fetch origin 2>&1 | tail -3", escape=True)
-        self.assertEqual(result.returncode, 0)
-        decision = json.loads(result.stdout)["hookSpecificOutput"]
-        self.assertEqual(decision["permissionDecision"], "allow")
-        self.assertEqual(self.bash(RM_RF + " dist", escape=True).returncode, 2)
 
     def test_force_push_and_hard_reset_blocked(self) -> None:
         for cmd in [
@@ -336,6 +364,8 @@ class RmGuardTest(unittest.TestCase):
         quoted = 'git commit -m "fix\ngit reset --' + 'hard is blocked\nok"'
         for cmd in [
             "git push origin b",
+            "git push --force-with-lease origin b",
+            "git push --force-if-includes --force-with-lease=b:abc origin b",
             "git reset --soft HEAD~1",
             "cat <<EOF\ngit push -f\nEOF",
             quoted,
@@ -377,10 +407,12 @@ class AgentModelGateTest(unittest.TestCase):
             self.spawn(prompt="x", subagent_type="Explore", model="opus").returncode, 2
         )
 
-    def test_unknown_unpinned_agent_without_model_blocked(self) -> None:
-        self.assertEqual(
-            self.spawn(prompt="x", subagent_type="no-such-agent-xyz").returncode, 2
-        )
+    def test_unpinned_agent_without_model_gets_sonnet(self) -> None:
+        tool_input = {"prompt": "x", "subagent_type": "no-such-agent-xyz"}
+        result = self.spawn(**tool_input)
+        self.assertEqual(result.returncode, 0)
+        out = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(out["updatedInput"], {**tool_input, "model": "sonnet"})
 
     def test_opus_blocked_without_override_config(self) -> None:
         result = self.spawn(prompt="x", subagent_type="no-such-agent-xyz", model="opus")

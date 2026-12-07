@@ -302,17 +302,11 @@ class BaseSettingsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.base = json.loads((REPO / "claude" / "settings.base.json").read_text())
 
-    def test_only_git_network_commands_skip_the_sandbox(self) -> None:
-        excluded = self.base["sandbox"]["excludedCommands"]
-        for cmd in ("ps *", "shell-reap *", "gh *", "launchctl *", "git fetch*", "git push*", "git pull*", "git clone*", "git ls-remote*"):
-            self.assertIn(cmd, excluded)
-        self.assertNotIn("git *", excluded)
-        self.assertNotIn("kill *", excluded)
-
-    def test_git_state_and_caches_are_writable_in_the_sandbox(self) -> None:
-        writable = self.base["sandbox"]["filesystem"]["allowWrite"]
-        for path in ("**/.git", "~/.gitconfig", "~/.config/git", "~/.local/share/uv"):
-            self.assertIn(path, writable)
+    def test_sandbox_is_off(self) -> None:
+        sandbox = self.base["sandbox"]
+        self.assertFalse(sandbox["enabled"])
+        self.assertNotIn("excludedCommands", sandbox)
+        self.assertNotIn("autoAllowBashIfSandboxed", sandbox)
 
     def test_allow_is_narrow_and_has_no_blanket_git(self) -> None:
         allow = self.base["permissions"]["allow"]
@@ -323,15 +317,12 @@ class BaseSettingsTest(unittest.TestCase):
 
     def test_destructive_git_stays_denied(self) -> None:
         deny = self.base["permissions"]["deny"]
-        for rule in ("Bash(git push --force*)", "Bash(git reset --hard*)", "Bash(git commit --no-verify*)", "Bash(git commit -n *)", "Bash(git push --no-verify*)", "Bash(git clean *)", "Read(~/.ssh/**)", "Read(~/.aws/**)", "Bash(docker system prune*)"):
+        for rule in ("Bash(git push -f *)", "Bash(git reset --hard*)", "Bash(git commit --no-verify*)", "Bash(git commit -n *)", "Bash(git push --no-verify*)", "Bash(git clean *)", "Read(~/.ssh/**)", "Read(~/.aws/**)", "Bash(docker system prune*)"):
             self.assertIn(rule, deny)
         self.assertNotIn("Bash(git -c *=*)", deny)
 
     def test_only_mr_merge_asks(self) -> None:
         self.assertEqual(self.base["permissions"]["ask"], ["Bash(glab mr merge*)"])
-
-    def test_git_hooks_are_not_writable_in_the_sandbox(self) -> None:
-        self.assertIn("**/.git/hooks", self.base["sandbox"]["filesystem"]["denyWrite"])
 
 
 class McpAndPluginsTest(ScratchCase):

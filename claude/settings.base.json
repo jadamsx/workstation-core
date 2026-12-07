@@ -48,9 +48,7 @@
       "Bash(git stash show*)"
     ],
     "deny": [
-      "Bash(git push --force*)",
       "Bash(git push -f *)",
-      "Bash(git push * --force*)",
       "Bash(git reset --hard*)",
       "Bash(git commit --no-verify*)",
       "Bash(git commit -n *)",
@@ -151,74 +149,7 @@
     }
   },
   "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true,
-    "allowUnsandboxedCommands": false,
-    "excludedCommands": [
-      "herdr *",
-      "ps *",
-      "shell-reap *",
-      "gh *",
-      "launchctl *",
-      "git fetch*",
-      "git push*",
-      "git pull*",
-      "git clone*",
-      "git ls-remote*",
-      "git init*",
-      "git config*",
-      "git worktree*",
-      "workstation-build *",
-      "~/.local/share/workstation/build/install.sh *",
-      "git -C * worktree*",
-      "git -C * fetch*",
-      "git -C * pull*",
-      "git -C * push*",
-      "git -C * ls-remote*",
-      "git -C * clone*",
-      "git -C * init*",
-      "git -C * config*"
-    ],
-    "filesystem": {
-      "allowWrite": [
-        "~/notes",
-        "~/drafts",
-        "~/.cache",
-        "~/.npm",
-        "~/Library/Caches",
-        "~/.local/state",
-        "**/.git",
-        "~/.gitconfig",
-        "~/.config/git",
-        "~/.local/share/uv",
-        "~/.local/share/workstation"
-      ],
-      "denyRead": [
-        "~/.ssh",
-        "~/.aws"
-      ],
-      "denyWrite": [
-        "~/.ssh",
-        "**/.git/hooks"
-      ]
-    },
-    "network": {
-      "allowLocalBinding": true,
-      "allowedDomains": [
-        "github.com",
-        "api.github.com",
-        "objects.githubusercontent.com",
-        "gitlab.com",
-        "registry.npmjs.org",
-        "pypi.org",
-        "files.pythonhosted.org",
-        "ghcr.io",
-        "docker.io",
-        "*.docker.io",
-        "localhost",
-        "127.0.0.1"
-      ]
-    }
+    "enabled": false
   },
   "x-workstation": {
     "ownedKeys": [
