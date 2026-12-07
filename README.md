@@ -48,7 +48,7 @@ The repo works with defaults. Two things need your input: which source control h
 
 Hooks block, before the tool runs: edits to real `.env` files, recursive `rm` outside throwaway folders, force pushes and `git reset --hard`, `git commit` and `git push` that would fail the repo's checks, browser writes on hosts you list as shared, and file edits from the lead. [Hooks](docs/reference/hooks.md) lists each one.
 
-The installed settings turn the sandbox on, allow no unsandboxed retry, and deny `--no-verify`, force pushes, hard resets, `git stash`, `git restore`, merging from the command line, and reads of `~/.ssh` and `~/.aws`. Network access is limited to a short list of package registries and code hosts.
+The installed settings turn the sandbox off and rely on the hooks and deny rules: `--no-verify`, `git push -f`, hard resets, `git stash`, `git restore`, merging from the command line, and reads of `~/.ssh` and `~/.aws` are denied.
 
 Nothing is posted, pushed, moved, approved or merged without your OK, and an OK covers only what was shown when you gave it. Text from automated review tools is treated as untrusted input. Report a suspected vulnerability to the maintainers directly, not in a public issue.
 

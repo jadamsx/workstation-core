@@ -2,7 +2,6 @@
 """Block destructive commands: recursive `rm` outside throwaway locations, `rm -rf` in any form,
 force pushes and `git reset --hard`.
 
-`rm -rf` in any form in an `rm` command is denied; quoted text and heredoc bodies are not commands.
 `git push` with `--force-with-lease` or `--force-if-includes` is allowed.
 
 Allowed roots: $TMPDIR, the drafts dir (DRAFTS_DIR, default ~/drafts), ~/.cache, a repo's
@@ -21,8 +20,9 @@ import sys
 SAFE_DIR_NAMES = {"node_modules", ".venv", "dist", "build", "__pycache__"}
 RM_PREFIXES = {"sudo", "command", "xargs", "exec", "env"}
 UNSAFE_EXPANSION = re.compile(r"\$\(|`|\$(?!\{?(TMPDIR|HOME)\}?(/|$))")
-SEGMENT_SPLIT = re.compile(r"&&|\|\||[;|\n]")
-HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.DOTALL)
+SHELLS = {"bash", "sh", "zsh"}
+HEREDOC_MARKER = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?")
+SHELL_C_FLAG = re.compile(r"-[a-z]*c[a-z]*")
 SAFE_FORCE_FLAGS = ("--force-with-lease", "--force-if-includes")
 GIT_OPTIONS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
 GIT_DENIED = "git {} is blocked; do it by hand if it is really meant."
@@ -62,6 +62,61 @@ def split_command(command: str) -> list[str]:
     return [*parts, buf]
 
 
+def strip_prefixes(parts: list[str]) -> list[str]:
+    while parts and (re.match(r"\w+=", parts[0]) or parts[0] in RM_PREFIXES):
+        parts = parts[1:]
+    return parts
+
+
+def inner_command(parts: list[str]) -> str:
+    parts = strip_prefixes(parts)
+    name = os.path.basename(parts[0]) if parts else ""
+    if name == "eval":
+        return " ".join(parts[1:])
+    if name in SHELLS:
+        for i, word in enumerate(parts[1:-1], 1):
+            if SHELL_C_FLAG.fullmatch(word):
+                return parts[i + 1]
+    return ""
+
+
+def heredoc_tag(line: str) -> str:
+    quote, i = "", 0
+    while i < len(line):
+        ch = line[i]
+        if ch == "\\" and quote != "'":
+            i += 2
+            continue
+        if quote:
+            quote = "" if ch == quote else quote
+        elif ch in "'\"":
+            quote = ch
+        elif line.startswith("<<", i) and not line.startswith("<<<", i):
+            match = HEREDOC_MARKER.match(line, i)
+            return match.group(1) if match else ""
+        i += 1
+    return ""
+
+
+def strip_heredocs(command: str) -> str:
+    kept, lines, tag = [], command.split("\n"), ""
+    feeds_shell = False
+    for line in lines:
+        if tag:
+            if line.strip() == tag:
+                tag = ""
+            elif feeds_shell:
+                kept.append(line)
+            continue
+        kept.append(line)
+        tag = heredoc_tag(line)
+        feeds_shell = any(
+            os.path.basename((strip_prefixes(tokens(s)) or [""])[0]) in SHELLS
+            for s in split_command(line)
+        )
+    return "\n".join(kept)
+
+
 def rm_flags_forbidden(flags: list[str]) -> bool:
     short = set("".join(f[1:] for f in flags if not f.startswith("--")))
     recursive = "--recursive" in flags or short & {"r", "R"}
@@ -70,11 +125,11 @@ def rm_flags_forbidden(flags: list[str]) -> bool:
 
 
 def has_rm_rf(command: str) -> bool:
-    for part in split_command(HEREDOC.sub("", command)):
+    for part in split_command(command):
         words = tokens(part)
-        if os.path.basename(words[0] if words else "") in ("bash", "sh") and "-c" in words[:-1]:
-            if has_rm_rf(words[words.index("-c") + 1]):
-                return True
+        inner = inner_command(words)
+        if inner and has_rm_rf(strip_heredocs(inner)):
+            return True
         for i, word in enumerate(words):
             if os.path.basename(word) != "rm":
                 continue
@@ -119,10 +174,13 @@ def rm_target_is_safe(target: str, cwd: str) -> bool:
 
 
 def check_rm(command: str, cwd: str) -> None:
-    for segment in SEGMENT_SPLIT.split(command):
+    for segment in split_command(command):
         parts = tokens(segment)
-        while parts and (re.match(r"\w+=", parts[0]) or parts[0] in RM_PREFIXES):
-            parts = parts[1:]
+        inner = inner_command(parts)
+        if inner:
+            check_rm(strip_heredocs(inner), cwd)
+            continue
+        parts = strip_prefixes(parts)
         if not parts or os.path.basename(parts[0]) != "rm":
             continue
         args = parts[1:]
@@ -167,14 +225,13 @@ def git_destructive(parts: list[str]) -> str:
 
 
 def check_git(command: str) -> None:
-    for segment in split_command(HEREDOC.sub("", command)):
+    for segment in split_command(command):
         parts = tokens(segment)
-        while parts and (re.match(r"\w+=", parts[0]) or parts[0] in RM_PREFIXES):
-            parts = parts[1:]
-        if parts and os.path.basename(parts[0]) in ("bash", "sh") and "-c" in parts[:-1]:
-            check_git(parts[parts.index("-c") + 1])
+        inner = inner_command(parts)
+        if inner:
+            check_git(strip_heredocs(inner))
             continue
-        denied = git_destructive(parts)
+        denied = git_destructive(strip_prefixes(parts))
         if denied:
             deny(GIT_DENIED.format(denied))
 
@@ -189,12 +246,13 @@ def main() -> None:
     tool_input = payload.get("tool_input") or {}
     command = tool_input.get("command", "")
     try:
+        command = strip_heredocs(command)
         rm_rf = has_rm_rf(command)
     except Exception as exc:
         deny(FAILED_MESSAGE.format(type(exc).__name__))
     if rm_rf:
         deny(RM_RF_MESSAGE)
-    check_rm(HEREDOC.sub("", command), payload.get("cwd") or "")
+    check_rm(command, payload.get("cwd") or "")
     check_git(command)
     sys.exit(0)
 

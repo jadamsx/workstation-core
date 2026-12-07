@@ -327,6 +327,20 @@ class RmGuardTest(unittest.TestCase):
         ]:
             self.assertEqual(self.bash(cmd).returncode, 0, cmd)
 
+    def test_shell_wrapped_and_heredoc_fed_commands_denied(self) -> None:
+        for cmd in [
+            f"bash <<'EOF'\n{RM_RF} x\nEOF",
+            f"cat <<EOF | sh\n{RM_RF} x\nEOF",
+            f"bash -lc '{RM_RF} x'",
+            f"zsh -c '{RM_RF} x'",
+            "eval 'git push -f'",
+            "bash -lc 'git push --force'",
+            "bash <<EOF\ngit push -f\nEOF",
+            f"echo '<<X'; {RM_RF} x",
+        ]:
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.bash(cmd).returncode, 2)
+
     def test_unexpected_error_in_new_checks_fails_closed(self) -> None:
         result = run_hook(
             "rm-guard.py", {"tool_name": "Bash", "tool_input": {"command": 5}}

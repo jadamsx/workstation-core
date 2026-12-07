@@ -177,7 +177,6 @@ class SandboxAndToolsTests(unittest.TestCase):
             self.assertIn(f"Bash({command})", settings["permissions"]["allow"])
         for command in ("git add*", "git commit*", "git status*", "git diff*", "git log*"):
             self.assertIn(f"Bash({command})", settings["permissions"]["allow"])
-        self.assertIn("~/.local/share/workstation", settings["sandbox"]["filesystem"]["allowWrite"])
 
     def test_every_agent_that_writes_a_findings_file_has_write(self) -> None:
         for path in sorted((CLAUDE / "agents").glob("*.md")):
