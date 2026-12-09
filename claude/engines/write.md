@@ -27,7 +27,7 @@ Process for everything a colleague reads: change title and description, ticket, 
 
 ## Description budget (change)
 
-- Under 120 words in all (`checklists/prose.md` §6, the stricter of the two caps that existed).
+- Under 120 words in all (`checklists/prose.md` §6).
 - The "what does this do" section is bullets: one per behaviour change, not per file, four or fewer, one line each.
 - At most one short paragraph after: what will bite the reviewer and the diff cannot show. Often none.
 - Every other section is a line or two, or `N/A`.

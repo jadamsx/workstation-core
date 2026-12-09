@@ -53,7 +53,7 @@ Before any plan is approved, including a plan of Claude's own, answer these. One
 - Are goals distinct from non-goals, with explicit scope boundaries? (design-docs-at-google, "Goals and Non-Goals")
 - Is the problem confirmed in the codebase or real user feedback, not assumed from intuition?
 - What decision does this inform, and who makes it? A ticket informing no decision is the one to cut.
-- Would a busy senior engineer quietly never pick this up? If so, decide whether that is the ticket's fault or the priority's.
+- Would a busy engineer quietly never pick this up? If so, decide whether that is the ticket's fault or the priority's.
 - Did the interview fix in and out per scope word, what done looks like and what comes next, and are they written as Assumptions and Not-building?
 - Did the memory feedback files matching the topic get checked, and does the plan obey each or name the `Decided:` line that overrides it?
 
@@ -127,7 +127,7 @@ Before any plan is approved, including a plan of Claude's own, answer these. One
 
 ## 19. Code shape per node
 
-- SOLID, DRY, YAGNI, KISS; composition over inheritance; separation of concerns; one source of truth per fact.
+- Separation of concerns; one source of truth per fact.
 - Fail fast with domain exceptions; validate at trust boundaries; side effects at the edges; explicit data flow.
 - Law of Demeter, least surprise, idempotent where retried.
 - Small functions, clear names; make the change easy, then make the easy change.
