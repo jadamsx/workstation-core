@@ -4,6 +4,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Callable, NamedTuple
@@ -30,6 +31,92 @@ def slug(text: str) -> str:
 def herdr(*args: str) -> dict:
     out = subprocess.run(["herdr", *args], check=True, capture_output=True, text=True).stdout
     return json.loads(out)["result"] if out.strip() else {}
+
+
+ESCAPE = re.compile(r"\x1b\[([0-9;?]*)([A-Za-z])")
+PROMPT_LINE = re.compile(r"\s*\u276f(.*)$")
+SETTLE_S = 3
+IDLE_S = 60
+MAX_WAIT_S = 300
+
+
+def _dim_after(params: str, dim: bool) -> bool:
+    """Dim state after an SGR sequence; 38/48 take their colour parameters, which can read as `2`."""
+    codes = params.split(";") if params else ["0"]
+    i = 0
+    while i < len(codes):
+        code = codes[i]
+        if code in ("38", "48"):
+            i += 2 if codes[i + 1 : i + 2] == ["5"] else 4
+        elif code == "0":
+            dim = False
+        elif code == "2":
+            dim = True
+        elif code == "22":
+            dim = False
+        i += 1
+    return dim
+
+
+def _visible(line: str) -> str:
+    """The line without escape codes or dim runs, so a dim placeholder hint reads as no text."""
+    out, pos, dim = [], 0, False
+    for m in ESCAPE.finditer(line):
+        if not dim:
+            out.append(line[pos : m.start()])
+        pos = m.end()
+        if m.group(2) == "m":
+            dim = _dim_after(m.group(1), dim)
+    if not dim:
+        out.append(line[pos:])
+    return "".join(out)
+
+
+def input_text(pane: str) -> str:
+    """Text typed in the pane's input box; empty when the box is empty or the pane shows no prompt line."""
+    out = subprocess.run(
+        ["herdr", "pane", "read", pane, "--source", "visible", "--ansi"], check=True, capture_output=True, text=True
+    ).stdout
+    text = ""
+    for line in out.splitlines():
+        match = PROMPT_LINE.match(_visible(line))
+        if match:
+            text = match.group(1).strip()
+    return text
+
+
+def hold_draft(pane: str, text: str, run: Callable[..., object] = subprocess.run) -> Path:
+    """Save a stale draft under the state folder, clear the pane's input box and flag it."""
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    path = state / "workstation/drafts" / f"{slug(pane)}-{int(time.time())}.txt"
+    write_atomic(path, text)
+    run(["herdr", "pane", "send-keys", pane, "ctrl+u"], check=True, capture_output=True)
+    notice = f"draft saved to {path}, message delivered"
+    run(["herdr", "notification", "show", "Draft held", "--body", notice], capture_output=True)
+    print(notice, file=sys.stderr)
+    return path
+
+
+def wait_for_input(pane: str, *, read: Callable[[str], str] = input_text, hold: Callable[[str, str], object] = hold_draft,
+                   now: Callable[[], float] = time.monotonic, pause: Callable[[float], object] = time.sleep) -> None:
+    """Return once the input box has been empty for SETTLE_S, or hold a draft that stopped changing for IDLE_S (or after MAX_WAIT_S)."""
+    start = now()
+    seen, changed, empty_since = None, start, None
+    while True:
+        t = now()
+        text = read(pane)
+        if not text:
+            empty_since = t if empty_since is None else empty_since
+            if t - empty_since >= SETTLE_S:
+                return
+        else:
+            empty_since = None
+            if text != seen:
+                seen, changed = text, t
+            if t - changed >= IDLE_S or t - start >= MAX_WAIT_S:
+                hold(pane, text)
+                return
+        pause(1)
 
 
 def pane_text(pane: str) -> str:

@@ -28,6 +28,7 @@ from herdr_reports import (  # noqa: E402
     herdr,
     pane_text,
     space_dir,
+    wait_for_input,
     wait_for_shell,
     write_atomic,
 )
@@ -228,9 +229,11 @@ def build(plan: str) -> int:
     step = "/clear"
     try:
         before = pane_text(work)
+        wait_for_input(work)
         herdr("agent", "prompt", work, "/clear")
         step = "wait after /clear"
         wait_for_clear(work, before)
+        wait_for_input(work)
         step = "/loop build"
         herdr("agent", "prompt", work, f"/loop build {path}")
     except subprocess.CalledProcessError as err:

@@ -241,7 +241,7 @@ class SetupTests(ReportsCase):
         r = self.setup_run("build", str(plan))
         elapsed = time.monotonic() - started
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(1.8 <= elapsed < 6, elapsed)
+        self.assertTrue(1.8 <= elapsed < 12, elapsed)
         self.assertTrue(any("/loop build" in c for c in self.calls()))
 
     def test_build_failed_first_clear_sends_no_loop(self) -> None:
