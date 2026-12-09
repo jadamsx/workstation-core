@@ -1,6 +1,6 @@
 # plan.md (owner file, at most 120 lines)
 
-```
+~~~
 ---
 title: <title>
 kind: <epic|story|task|bug|fix|spike>
@@ -10,18 +10,40 @@ date: <YYYY-MM-DD>
 repos: <list>
 spec: plan.agent.md
 ---
-Verdict: <build / already exists / don't>, with the five answers
-Decided: <what the owner signs off, not reopened>
-What changes: <at most 6 numbered items, plain words>
-Diagram: <mermaid, when a flow or boundary moves>
-Nodes: <table: Id, What, Repo, Agent>
-Not building: <list>
-Assumptions to confirm (yes/no): <list>
-Done: <how we know>
-Go?
+
+# <Title>
+
+Verdict: **<build / already exists / don't>.** <One or two sentences: why, in plain words.>
+
+## What changes
+1. **<Few bold words>.** <One or two plain sentences.>
+(at most 6 items)
+
+## Decided
+- <Owner decisions carried to every brief, not reopened>
+
+## Flow after the change
+
+```mermaid
+flowchart LR
+  <before and after, or the path the change touches; every plan has one>
 ```
 
-Render `plan.pdf` from `plan.md` only; `wc -l plan.md` must be 120 or less.
+## Nodes
+| Id | What | Repo | Agent |
+|---|---|---|---|
+
+## Not building
+- <item>
+
+## Assumptions to confirm
+- <yes/no question>
+
+## Done
+- <how we know>
+~~~
+
+Real Markdown headings, never bold labels standing in for them. Reference shape: a plain-word summary a reader takes in within a minute, with the diagram doing the explaining. Render `plan.pdf` from `plan.md` only; `wc -l plan.md` must be 120 or less.
 
 # plan.agent.md (builder file, no length cap)
 
