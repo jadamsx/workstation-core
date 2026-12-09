@@ -16,6 +16,10 @@ PANE = "w19:pQ"
 REPORT = ["pane", "report-metadata", PANE, "--source", "workstation", "--token"]
 
 
+def prompt(text: str) -> str:
+    return json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": text})
+
+
 def skill(name: str, args: str = "") -> str:
     return json.dumps({"tool_name": "Skill", "tool_input": {"skill": name, "args": args}})
 
@@ -68,6 +72,21 @@ class PaneStageTest(unittest.TestCase):
                 capture_output=True, env=env, timeout=10,
             )
             self.assertEqual(record.read_text().splitlines(), REPORT + ["stage=\u2692 build"])
+
+    def test_typed_plan_command_reports_plan_stage(self) -> None:
+        self.assertEqual(self.herdr_calls(prompt("/plan-task x")), [REPORT + ["stage=\u270e plan"]])
+
+    def test_typed_loop_reports_wake_stage(self) -> None:
+        self.assertEqual(self.herdr_calls(prompt("/loop build p")), [REPORT + ["stage=\u2692 build"]])
+
+    def test_typed_clear_and_path_prompts_make_no_call(self) -> None:
+        for text in ("/clear", "/Users/me/file.py please read", "/tidy"):
+            with self.subTest(text=text):
+                self.assertEqual(self.herdr_calls(prompt(text)), [])
+
+    def test_prompt_without_slash_makes_no_call(self) -> None:
+        self.assertEqual(self.herdr_calls(prompt("build the thing")), [])
+
 
 
 if __name__ == "__main__":
