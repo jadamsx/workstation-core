@@ -1,34 +1,45 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: hold a `herdr agent prompt` until its target's input box is free.
-
-The message would otherwise land in the middle of a draft. The wait ends when the box has been
-empty for 3 s, or after a draft has stopped changing for 60 s (it is saved and cleared first), or
-after 5 minutes. Every path exits 0, so the message is always delivered.
-"""
-
 from __future__ import annotations
 
 import json
 import os
-import re
+import shlex
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
 from herdr_reports import wait_for_input  # noqa: E402
 
-PROMPT = re.compile(r"herdr\s+agent\s+prompt\s+(\S+)")
+OPERATORS = set(";&|\n")
+BUDGET_S = 300
 
 
 def targets(command: str) -> list[str]:
-    return [os.path.expandvars(t.strip("'\"")) for t in PROMPT.findall(command)]
+    lex = shlex.shlex(command, posix=True, punctuation_chars=";&|\n")
+    lex.whitespace, lex.whitespace_split = " \t\r", True
+    parts, part = [], []
+    for token in lex:
+        if set(token) <= OPERATORS:
+            parts.append(part)
+            part = []
+        else:
+            part.append(token)
+    parts.append(part)
+    found = (os.path.expandvars(p[3]) for p in parts if p[:3] == ["herdr", "agent", "prompt"] and len(p) > 3)
+    return [t for t in found if "$" not in t and not t.startswith("-")]
 
 
-def handle(raw: str, wait: Callable[[str], object] = wait_for_input) -> None:
+def handle(raw: str, wait: Callable[[str, float], object] = wait_for_input,
+           now: Callable[[], float] = time.monotonic) -> None:
     command = (json.loads(raw).get("tool_input") or {}).get("command", "")
+    start = now()
     for pane in targets(command):
-        wait(pane)
+        left = BUDGET_S - (now() - start)
+        if left <= 0:
+            return
+        wait(pane, left)
 
 
 def main() -> int:

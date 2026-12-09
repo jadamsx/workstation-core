@@ -35,6 +35,8 @@ def herdr(*args: str) -> dict:
 
 ESCAPE = re.compile(r"\x1b\[([0-9;?]*)([A-Za-z])")
 PROMPT_LINE = re.compile(r"\s*\u276f(.*)$")
+SELECTOR = re.compile(r"\s*\d+\.")
+BORDER = re.compile(r"\s*[\u2500\u2501]{3,}|.*\? for shortcuts")
 SETTLE_S = 3
 IDLE_S = 60
 MAX_WAIT_S = 300
@@ -73,21 +75,26 @@ def _visible(line: str) -> str:
 
 
 def input_text(pane: str) -> str:
-    """Text typed in the pane's input box; empty when the box is empty or the pane shows no prompt line."""
-    out = subprocess.run(
-        ["herdr", "pane", "read", pane, "--source", "visible", "--ansi"], check=True, capture_output=True, text=True
-    ).stdout
-    text = ""
-    for line in out.splitlines():
-        match = PROMPT_LINE.match(_visible(line))
-        if match:
-            text = match.group(1).strip()
-    return text
+    rows: list[str] = []
+    in_box = False
+    for line in pane_text(pane, ansi=True).splitlines():
+        seen = _visible(line)
+        match = PROMPT_LINE.match(seen)
+        if match and SELECTOR.match(match.group(1)):
+            in_box = False
+        elif match:
+            rows, in_box = [match.group(1)], True
+        elif in_box and BORDER.match(seen):
+            in_box = False
+        elif in_box:
+            rows.append(seen)
+    return "\n".join(r.strip() for r in rows).strip()
 
 
 def hold_draft(pane: str, text: str, run: Callable[..., object] = subprocess.run) -> Path:
-    """Save a stale draft under the state folder, clear the pane's input box and flag it."""
-    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    state = Path(os.environ.get("XDG_STATE_HOME", ""))
+    if not state.is_absolute():
+        state = Path.home() / ".local/state"
     path = state / "workstation/drafts" / f"{slug(pane)}-{int(time.time())}.txt"
     write_atomic(path, text)
     run(["herdr", "pane", "send-keys", pane, "ctrl+u"], check=True, capture_output=True)
@@ -98,8 +105,8 @@ def hold_draft(pane: str, text: str, run: Callable[..., object] = subprocess.run
 
 
 def wait_for_input(pane: str, *, read: Callable[[str], str] = input_text, hold: Callable[[str, str], object] = hold_draft,
-                   now: Callable[[], float] = time.monotonic, pause: Callable[[float], object] = time.sleep) -> None:
-    """Return once the input box has been empty for SETTLE_S, or hold a draft that stopped changing for IDLE_S (or after MAX_WAIT_S)."""
+                   now: Callable[[], float] = time.monotonic, pause: Callable[[float], object] = time.sleep,
+                   limit: float = MAX_WAIT_S) -> None:
     start = now()
     seen, changed, empty_since = None, start, None
     while True:
@@ -113,14 +120,15 @@ def wait_for_input(pane: str, *, read: Callable[[str], str] = input_text, hold: 
             empty_since = None
             if text != seen:
                 seen, changed = text, t
-            if t - changed >= IDLE_S or t - start >= MAX_WAIT_S:
+            if t - changed >= IDLE_S or t - start >= limit:
                 hold(pane, text)
                 return
         pause(1)
 
 
-def pane_text(pane: str) -> str:
-    return subprocess.run(["herdr", "pane", "read", pane, "--source", "visible"], check=True, capture_output=True, text=True).stdout
+def pane_text(pane: str, ansi: bool = False) -> str:
+    args = ["herdr", "pane", "read", pane, "--source", "visible", *(["--ansi"] if ansi else [])]
+    return subprocess.run(args, check=True, capture_output=True, text=True).stdout
 
 
 def shell_only(pane: str) -> bool:
@@ -149,9 +157,10 @@ def space_dir() -> Path:
 
 
 def write_atomic(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(text)
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write(text)
     os.replace(tmp, path)
 
 

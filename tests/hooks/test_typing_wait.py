@@ -66,8 +66,23 @@ class WaitForInputTest(unittest.TestCase):
         self.assertEqual(clock.t, 60)
         self.assertEqual(holds, [("w1:p1", "half a message")])
 
+    def test_limit_shortens_the_wait(self) -> None:
+        clock = Clock()
+        holds: list[tuple[str, str]] = []
+        herdr_reports.wait_for_input(
+            "w1:p1", read=lambda pane: f"draft {clock.t}", hold=lambda pane, text: holds.append((pane, text)),
+            now=clock.now, pause=clock.pause, limit=20,
+        )
+        self.assertEqual((clock.t, len(holds)), (20, 1))
+
 
 class InputTextTest(unittest.TestCase):
+    def test_wrapped_draft_keeps_every_row(self) -> None:
+        self.assertEqual(self.read("❯ first line\n  second line\n  third\n──────\n"), "first line\nsecond line\nthird")
+
+    def test_dialog_selector_is_not_a_draft(self) -> None:
+        self.assertEqual(self.read("Trust this folder?\n❯ 1. Yes\n  2. No\n"), "")
+
     def read(self, screen: str) -> str:
         done = subprocess.CompletedProcess([], 0, stdout=screen, stderr="")
         with mock.patch.object(herdr_reports.subprocess, "run", return_value=done):
@@ -90,6 +105,13 @@ class InputTextTest(unittest.TestCase):
 
 
 class HoldDraftTest(unittest.TestCase):
+    def test_draft_is_private_and_relative_state_home_is_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"XDG_STATE_HOME": "rel", "HOME": home}):
+            path = herdr_reports.hold_draft("w1:p1", "secret", run=lambda argv, **kw: None)
+            self.assertTrue(path.is_relative_to(Path(home) / ".local/state"))
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
+
     def test_hold_saves_clears_and_flags(self) -> None:
         calls: list[list[str]] = []
         with tempfile.TemporaryDirectory() as state, mock.patch.dict(os.environ, {"XDG_STATE_HOME": state}):
@@ -109,8 +131,32 @@ class HookTest(unittest.TestCase):
         raw = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
         waited: list[str] = []
         with mock.patch.dict(os.environ, env or {}):
-            typing_wait.handle(raw, wait=waited.append)
+            typing_wait.handle(raw, wait=lambda pane, limit: waited.append(pane))
         return waited
+
+    def test_mention_inside_text_is_not_waited_on(self) -> None:
+        self.assertEqual(self.targets("echo 'herdr agent prompt w1:p2 hi'"), [])
+
+    def test_prompt_after_a_separator_is_waited_on(self) -> None:
+        self.assertEqual(self.targets("cd x && herdr agent prompt w1:p2 hi\nherdr agent prompt w1:p3 yo"), ["w1:p2", "w1:p3"])
+
+    def test_option_like_target_is_skipped(self) -> None:
+        self.assertEqual(self.targets("herdr agent prompt -x hi"), [])
+
+    def test_unset_variable_target_is_skipped(self) -> None:
+        self.assertEqual(self.targets("herdr agent prompt $NOPE_UNSET hi"), [])
+
+    def test_total_wait_is_capped_across_targets(self) -> None:
+        clock = Clock()
+        limits: list[float] = []
+
+        def wait(pane: str, limit: float) -> None:
+            limits.append(limit)
+            clock.t += limit
+
+        raw = json.dumps({"tool_input": {"command": "herdr agent prompt a hi; herdr agent prompt b hi"}})
+        typing_wait.handle(raw, wait=wait, now=clock.now)
+        self.assertEqual(limits, [300])
 
     def test_plain_command_waits_for_nothing(self) -> None:
         self.assertEqual(self.targets("ls -la"), [])
