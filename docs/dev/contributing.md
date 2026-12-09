@@ -54,7 +54,7 @@ uv run --no-project python -m unittest tests.test_claude_structure
 
 ## Prose
 
-Docs and comments follow `claude/checklists/prose.md`: plain English, short, no em dashes, no filler. Use the `house-style` skill before writing anything longer than a couple of sentences.
+Docs and comments follow `claude/engines/write.md`: plain English, short, no em dashes, no filler. Read it before writing anything a colleague reads.
 
 ## Changes
 

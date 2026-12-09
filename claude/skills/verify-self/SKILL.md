@@ -11,6 +11,7 @@ After a wave's nodes are done, before its push. Someone else's change is `verify
 The branch, and the design note or ticket it implements. Without a ticket it stops after the report.
 
 ## Differs
+Read `engines/write.md` before writing.
 - Rounds follow `engines/review.md` "Round shapes": `medium` unless the owner says otherwise; the level follows the `self` rule in `engines/review.md` "Params".
 - Simplicity: `engines/review.md` "Simplicity".
 - Fixes: grouped by edited file, one builder per group (`engines/build.md` "The graph").

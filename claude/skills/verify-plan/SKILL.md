@@ -13,7 +13,7 @@ A ticket key, epic, design note or document.
 ## Differs
 - Rounds follow `engines/review.md` "Round shapes".
 - Never modifies a ticket, epic or doc under review; the report is a local draft.
-- Load `house-style` before writing the report; check it against `checklists/prose.md` §1-6.
+- Read `engines/write.md` before writing the report; check it against `## Rules`.
 - Checks `plan.md` is at most 120 lines and `plan.agent.md` has a file:line reference for every edit.
 - Stops early and says so first when `premise-attacker` finds the plan resting on something untrue.
 

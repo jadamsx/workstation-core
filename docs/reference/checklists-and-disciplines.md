@@ -14,7 +14,6 @@ A checklist opens with killer items: skipping one causes real damage, and the re
 | `review-core.md` | Every review works from this list |
 | `review-domain.md` | The diff touches concurrency or UI |
 | `ui-verify.md` | A node changes a route, component or user-visible flow |
-| `prose.md` | Anything a colleague reads is written |
 
 ## Disciplines
 

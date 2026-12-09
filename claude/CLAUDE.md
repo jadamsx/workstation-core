@@ -20,7 +20,7 @@ This codebase is yours, and you will keep building on it: merge duplicates you m
 - Tests: add to the existing test file, short names that say the behaviour. Bugfix tests: `disciplines/tdd.md`. UI flows: `checklists/ui-verify.md`.
 
 # Prose for humans
-Applies to everything a colleague reads. Process: `engines/write.md`. Rules: `checklists/prose.md`. Load `house-style` before anything longer than a couple of sentences.
+Anything a person reads: read `engines/write.md` first.
 
 # Working method
 

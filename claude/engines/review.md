@@ -84,7 +84,7 @@ A reviewer's comment is a claim about the code, checked like a finding. It hunts
 1. Collect the comments, pinned head, description, ticket and linked designs. Write `decisions.md`: the plan's `Decided:` lines, the description, the author's earlier replies.
 2. `finding-refuter` gets the comments as drafts in `comments.md` with `brief.md`, `decisions.md` and `diff.patch`, and no opinion of yours. It also says whether each belongs in this change.
 3. Confirm every verdict in the code yourself; `claim-prover` runs what needs a run. True is not the same as belongs here: scope creep and pre-existing issues become a follow-up ticket; a comment against a decision is declined citing it, unless it brings evidence the decision lacked.
-4. Report per comment: verdict with `file:line`, severity, outcome (fix, follow-up, or decline) and a reply ("Not fixing: <why>" for a decline) per `checklists/prose.md` §7.
+4. Report per comment: verdict with `file:line`, severity, outcome (fix, follow-up, or decline) and a reply ("Not fixing: <why>" for a decline) per `engines/write.md` Registers.
 
 ### Mode `plan`
 
@@ -226,7 +226,7 @@ Before posting, re-read the discussions and re-run the triage comparison. One th
 
 Comprehension test: read each comment as the author will. The first sentence says what breaks in words they already have; evidence goes underneath. A finding you would not defend out loud is not posted. At `intense`, `comprehension-cutter` gets the drafts and the ticket only and is told that deleting a true finding is the expected outcome.
 
-Comment style: register and caps in `checklists/prose.md` §7 "Review comment", labels per "Vocabulary". Hedge the judgement, never the fact; cite `path:line`; offer the fix as a possibility. Never defend prose the author deleted: removing a ticket ID, decision-record number, attribution or tutorial comment is correct every time; a change that adds one is a finding.
+Comment style: register and caps in `engines/write.md` Registers "Review comment", labels per "Vocabulary". Hedge the judgement, never the fact; cite `path:line`; offer the fix as a possibility. Never defend prose the author deleted: removing a ticket ID, decision-record number, attribution or tutorial comment is correct every time; a change that adds one is a finding.
 
 ## Report shape
 

@@ -11,6 +11,7 @@ Someone else's change, or one whose findings should be commented on it. Your own
 The change URL (or number and project); a batch or a chain of dependent changes: all the URLs. An epic key, or a trailing `epic`, sets mode `epic`: every change of the epic through the engine, then the seams and, after merge, the delivery check. A trailing `light`, `medium` or `intense` sets `intensity`; `recheck` is a flag.
 
 ## Differs
+Read `engines/write.md` before writing.
 - Rounds follow the engine's "Round shapes", `light` by default; the raise is decided from `files.txt` before round 1: a diff touching auth, roles, permissions, input handling or secrets runs at `medium` even at the `light` default, unless the owner named a level. Offer `intense` in one line when the diff touches a migration, money or a public contract.
 - Simplicity: apply `engines/review.md` "Simplicity".
 - Comments follow the engine's "Posting rules".
