@@ -4,6 +4,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Callable, NamedTuple
@@ -32,8 +33,102 @@ def herdr(*args: str) -> dict:
     return json.loads(out)["result"] if out.strip() else {}
 
 
-def pane_text(pane: str) -> str:
-    return subprocess.run(["herdr", "pane", "read", pane, "--source", "visible"], check=True, capture_output=True, text=True).stdout
+ESCAPE = re.compile(r"\x1b\[([0-9;?]*)([A-Za-z])")
+PROMPT_LINE = re.compile(r"\s*\u276f(.*)$")
+SELECTOR = re.compile(r"\s*\d+\.")
+BORDER = re.compile(r"\s*[\u2500\u2501]{3,}|.*\? for shortcuts")
+SETTLE_S = 3
+IDLE_S = 60
+MAX_WAIT_S = 300
+
+
+def _dim_after(params: str, dim: bool) -> bool:
+    """Dim state after an SGR sequence; 38/48 take their colour parameters, which can read as `2`."""
+    codes = params.split(";") if params else ["0"]
+    i = 0
+    while i < len(codes):
+        code = codes[i]
+        if code in ("38", "48"):
+            i += 2 if codes[i + 1 : i + 2] == ["5"] else 4
+        elif code == "0":
+            dim = False
+        elif code == "2":
+            dim = True
+        elif code == "22":
+            dim = False
+        i += 1
+    return dim
+
+
+def _visible(line: str) -> str:
+    """The line without escape codes or dim runs, so a dim placeholder hint reads as no text."""
+    out, pos, dim = [], 0, False
+    for m in ESCAPE.finditer(line):
+        if not dim:
+            out.append(line[pos : m.start()])
+        pos = m.end()
+        if m.group(2) == "m":
+            dim = _dim_after(m.group(1), dim)
+    if not dim:
+        out.append(line[pos:])
+    return "".join(out)
+
+
+def input_text(pane: str) -> str:
+    rows: list[str] = []
+    in_box = False
+    for line in pane_text(pane, ansi=True).splitlines():
+        seen = _visible(line)
+        match = PROMPT_LINE.match(seen)
+        if match and SELECTOR.match(match.group(1)):
+            in_box = False
+        elif match:
+            rows, in_box = [match.group(1)], True
+        elif in_box and BORDER.match(seen):
+            in_box = False
+        elif in_box:
+            rows.append(seen)
+    return "\n".join(r.strip() for r in rows).strip()
+
+
+def hold_draft(pane: str, text: str, run: Callable[..., object] = subprocess.run) -> Path:
+    state = Path(os.environ.get("XDG_STATE_HOME", ""))
+    if not state.is_absolute():
+        state = Path.home() / ".local/state"
+    path = state / "workstation/drafts" / f"{slug(pane)}-{int(time.time())}.txt"
+    write_atomic(path, text)
+    run(["herdr", "pane", "send-keys", pane, "ctrl+u"], check=True, capture_output=True)
+    notice = f"draft saved to {path}, message delivered"
+    run(["herdr", "notification", "show", "Draft held", "--body", notice], capture_output=True)
+    print(notice, file=sys.stderr)
+    return path
+
+
+def wait_for_input(pane: str, *, read: Callable[[str], str] = input_text, hold: Callable[[str, str], object] = hold_draft,
+                   now: Callable[[], float] = time.monotonic, pause: Callable[[float], object] = time.sleep,
+                   limit: float = MAX_WAIT_S) -> None:
+    start = now()
+    seen, changed, empty_since = None, start, None
+    while True:
+        t = now()
+        text = read(pane)
+        if not text:
+            empty_since = t if empty_since is None else empty_since
+            if t - empty_since >= SETTLE_S:
+                return
+        else:
+            empty_since = None
+            if text != seen:
+                seen, changed = text, t
+            if t - changed >= IDLE_S or t - start >= limit:
+                hold(pane, text)
+                return
+        pause(1)
+
+
+def pane_text(pane: str, ansi: bool = False) -> str:
+    args = ["herdr", "pane", "read", pane, "--source", "visible", *(["--ansi"] if ansi else [])]
+    return subprocess.run(args, check=True, capture_output=True, text=True).stdout
 
 
 def shell_only(pane: str) -> bool:
@@ -62,9 +157,10 @@ def space_dir() -> Path:
 
 
 def write_atomic(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(text)
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write(text)
     os.replace(tmp, path)
 
 

@@ -237,10 +237,11 @@ class SetupTests(ReportsCase):
         self.pane.write_text("cleared\n> \n  ? for shortcuts\n")
         plan = self.root.parent / "plan.md"
         plan.write_text("x")
+        manager = SourceFileLoader("herdr_manager_under_test", str(REPO / "bin/herdr-manager")).load_module()
         started = time.monotonic()
-        r = self.setup_run("build", str(plan))
+        with mock.patch.object(manager, "wait_for_input"):
+            self.assertEqual(manager.build(str(plan)), 0)
         elapsed = time.monotonic() - started
-        self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(1.8 <= elapsed < 6, elapsed)
         self.assertTrue(any("/loop build" in c for c in self.calls()))
 
