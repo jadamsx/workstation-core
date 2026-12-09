@@ -228,7 +228,9 @@ class WorkRolePushGuardTest(unittest.TestCase):
         git(self.repo, "remote", "add", "origin", str(remote))
         git(self.repo, "push", "-q", "-u", "origin", "HEAD")
 
-    def hook(self, command: str, role: str | None = "work") -> subprocess.CompletedProcess:
+    def hook(
+        self, command: str, role: str | None = "work", cwd: str | None = None
+    ) -> subprocess.CompletedProcess:
         env = {k: v for k, v in os.environ.items() if k != "WORKSTATION_ROLE"}
         if role:
             env["WORKSTATION_ROLE"] = role
@@ -240,11 +242,40 @@ class WorkRolePushGuardTest(unittest.TestCase):
             input=json.dumps(
                 {
                     "tool_name": "Bash",
-                    "cwd": str(self.repo),
+                    "cwd": cwd or str(self.repo),
                     "tool_input": {"command": command},
                 }
             ),
         )
+
+    def test_branch_cut_from_origin_main_needs_pass(self) -> None:
+        self.set_upstream()
+        git(self.repo, "checkout", "-q", "-b", "feature")
+        self.assertEqual(self.hook("git push").returncode, 2)
+        self.assertEqual(self.hook("git push -u origin feature").returncode, 2)
+
+    def test_non_directory_cwd_blocks_instead_of_crashing(self) -> None:
+        self.assertEqual(self.hook("git push", cwd=str(self.root / "gone")).returncode, 2)
+
+    def test_draft_short_flag_counts_for_gh_only(self) -> None:
+        self.write_pass()
+        self.assertEqual(self.hook("gh pr create -d --title T").returncode, 0)
+        self.assertEqual(self.hook("glab mr create -d --title T").returncode, 2)
+
+    def test_global_flags_before_subcommand_still_checked(self) -> None:
+        self.write_pass()
+        for command in (
+            "gh -R o/r pr create --title T",
+            "gh --repo o/r pr create --title T",
+            "glab -R o/r mr create --title T",
+            "gh -R o/r pr ready",
+            "glab --repo o/r mr update 12 --ready",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.hook(command).returncode, 2)
+
+    def test_ready_with_value_blocked(self) -> None:
+        self.assertEqual(self.hook("glab mr update 12 --ready=true").returncode, 2)
 
     def test_first_push_without_pass_blocked(self) -> None:
         result = self.hook("git push")
@@ -278,7 +309,6 @@ class WorkRolePushGuardTest(unittest.TestCase):
         self.write_pass()
         for command in (
             "glab mr create --draft --title T",
-            "glab mr create -d --title T",
             "gh pr create --draft --title T",
         ):
             with self.subTest(command=command):

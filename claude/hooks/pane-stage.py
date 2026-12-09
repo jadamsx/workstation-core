@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: name the running skill in this pane's herdr sidebar.
+"""PreToolUse and UserPromptSubmit hook: name the running skill in this pane's herdr sidebar.
 
-For a Skill call, or a typed slash command in a UserPromptSubmit prompt, reports a stage label
-for the pane in HERDR_PANE_ID. Outside herdr it
-does nothing. It never blocks the call: any failure is ignored and it exits 0 with no output.
+For a Skill call, or a typed slash command in a prompt (only a known stage or `plan-*`), reports
+a stage label for the pane in HERDR_PANE_ID. Outside herdr it does nothing. It never blocks:
+any failure is ignored and it exits 0 with no output.
 """
 
 from __future__ import annotations
@@ -68,6 +68,10 @@ def handle(raw: str, pane: str | None, run: Runner = subprocess.run) -> None:
         return
     name = skill_name(tool_input)
     if not name:
+        return
+    if payload.get("hook_event_name") == "UserPromptSubmit" and not (
+        name in LABELS or name.startswith("plan-")
+    ):
         return
     herdr = os.environ.get("HERDR_BIN_PATH") or "herdr"
     run(

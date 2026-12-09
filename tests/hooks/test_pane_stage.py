@@ -79,6 +79,11 @@ class PaneStageTest(unittest.TestCase):
     def test_typed_loop_reports_wake_stage(self) -> None:
         self.assertEqual(self.herdr_calls(prompt("/loop build p")), [REPORT + ["stage=\u2692 build"]])
 
+    def test_typed_clear_and_path_prompts_make_no_call(self) -> None:
+        for text in ("/clear", "/Users/me/file.py please read", "/tidy"):
+            with self.subTest(text=text):
+                self.assertEqual(self.herdr_calls(prompt(text)), [])
+
     def test_prompt_without_slash_makes_no_call(self) -> None:
         self.assertEqual(self.herdr_calls(prompt("build the thing")), [])
 
