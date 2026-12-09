@@ -12,7 +12,6 @@ The table is read from the skills' frontmatter. The parameters shown are the ski
 | `change-write` | `write` | `{target: change}` | Write or rewrite a change title and description in the team's style, filling the repo template and saying only what the diff cannot. Use when opening or tidying a change. |
 | `debt-ledger` | none | none | Harvest every deliberate-shortcut comment in a repo into a ledger with its ceiling and upgrade trigger, flagging the ones with no trigger. Use for /debt-ledger or "what did we defer". |
 | `diagrams` | none | none | Pick the diagram type, draw it so a reviewer can object to the routing, and render it in both themes. Use when a Mermaid block is about to be written. |
-| `house-style` | none | none | Load the writing rules before writing anything a colleague reads: tickets, change titles and descriptions, review comments, chat, docs, commits, code comments. |
 | `notes-write` | none | none | Write to the notes vault at `${NOTES_DIR:-~/notes}` as a refactor: find the existing note, update it in place, fix wikilinks and frontmatter, merge duplicates. Use for any save-to-notes request. |
 | `plan-bug` | `plan` | `{kind: bug}` | Plan the fix for one defect: reproduce first, find the root cause and every caller, set the proof. Use for `/plan-bug <ticket or symptom>` and any "this is broken" report. |
 | `plan-epic` | `plan` | `{kind: epic}` | Design a whole epic before any ticket is built: premise attack, flow diagram, adversarial rounds, ticket table. Use for `/plan-epic <key or brief>` or "plan this whole thing". |

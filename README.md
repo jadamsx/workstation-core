@@ -64,7 +64,7 @@ Run `uv run --no-project python -m unittest discover -s tests` for the tests. [C
 
 - Ideas from the Claude Code plugins [caveman](https://github.com/JuliusBrussee/caveman) (Julius Brussee), [ponytail](https://github.com/DietrichGebert/ponytail) (DietrichGebert) and [i-have-adhd](https://github.com/ayghri/i-have-adhd) (Ayoub Ghriss).
 - Plan sections and markers (functional requirements, success criteria, NEEDS CLARIFICATION) follow [GitHub Spec Kit](https://github.com/github/spec-kit) (MIT).
-- Writing rules draw on the guides listed as further reading in `claude/checklists/prose.md`: Wikipedia "Signs of AI writing", Google eng-practices, GOV.UK style guide, Microsoft Writing Style Guide.
+- Writing rules draw on these guides: Wikipedia "Signs of AI writing", Google eng-practices, GOV.UK style guide, Microsoft Writing Style Guide.
 - Agent design follows the [Claude Code subagent docs](https://code.claude.com/docs/en/sub-agents).
 
 ## Licence

@@ -39,4 +39,4 @@ A plan is a node table: for each node the agent, discipline, files it owns, wave
 
 ## Around the edges
 
-`notes-write` saves to your notes vault as a refactor of the existing note. `handoff` carries a session across a full context. `reflect` mines a session for reusable procedures and proposes updates without applying them. `debt-ledger`, `diagrams` and `house-style` stand alone. See [skills](../reference/skills.md).
+`notes-write` saves to your notes vault as a refactor of the existing note. `handoff` carries a session across a full context. `reflect` mines a session for reusable procedures and proposes updates without applying them. `debt-ledger` and `diagrams` stand alone. See [skills](../reference/skills.md).
