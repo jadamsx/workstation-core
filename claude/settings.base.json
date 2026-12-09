@@ -114,6 +114,15 @@
             "command": "python3 __HOME__/.claude/hooks/agent-model-gate.py"
           }
         ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 __HOME__/.claude/hooks/pane-stage.py"
+          }
+        ]
       }
     ],
     "PostToolUse": [

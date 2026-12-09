@@ -5,6 +5,7 @@ Hooks are scripts in `claude/hooks/`. The settings wire them to tool events, and
 | Hook | Event and tool | What it blocks or does |
 | --- | --- | --- |
 | `pre-commit-guard.py` | Before Bash | `git commit`, `gh pr create` or `edit`, `glab mr create` or `update` when the staged diff holds AI-style comments, the repo has no pre-commit git hook and `pre-commit install` fails, or the change title or description breaks the rules in `hooks.d` |
+| `pane-stage.py` | Before Skill | Reports the running skill's stage (plan, build, verify, threads, babysit) to the herdr sidebar; never blocks |
 | `pre-push-guard.py` | Before Bash | A real `git push` command (the first word of a command part, never text inside a heredoc or quoted string) until the project's pre-commit hooks pass on the diff |
 | `rm-guard.py` | Before Bash | Any command naming `~/.ssh`, `~/.aws` or `~/.config/gcloud` in any spelling (`~`, `$HOME`, `${HOME}`, absolute home path). Recursive `rm` outside `$TMPDIR`, the drafts folder, `~/.cache`, a repo's `.claude/worktrees/*` and build folders such as `node_modules` and `dist`; `rm` with recursive and force flags in any form (quoted text and heredoc bodies are not commands); `git push --force` (also `-f` and `+ref`) and `git reset --hard`. `--force-with-lease` and `--force-if-includes` pass |
 | `env-file-guard.py` | Before Edit, Write | Edits to real `.env.*` files. `.env.example`, `.sample` and `.template` stay editable |
