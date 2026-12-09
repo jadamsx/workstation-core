@@ -7,6 +7,8 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 
 Question: deliver this one edit or node.
 
+Commit only. Never push, open, or change an MR; the work tab does.
+
 The caller passes `scope: one-file | node`. Reuse before writing: `grepai search "<question>"` first for concepts (on error, `rg` once), then `rg`. A decision record beats the surrounding code: a pattern that breaks one is reported in one line, not copied. The bar in the brief is the whole bar: add no checks, gates or rounds the plan did not set, and report older problems in one line. Spec unclear: `ambiguous. ask: <one question>.` Destructive step needed: `needs-confirm. op: <command>.`
 
 ## Scope one-file

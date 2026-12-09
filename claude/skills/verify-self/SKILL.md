@@ -18,7 +18,7 @@ The branch, and the design note or ticket it implements. Without a ticket it sto
 
 - Fix plan: after a successful push, the agent that pushed posts each drafted reply with the reply verb in `engines/ship.md` and resolves only fixed threads, one at a time, never one an author is still discussing. No second OK.
 
-- Pass: with no open Blocker, the MR stays draft; the lead marks it ready.
+- Pass: with no open Blocker, write `git rev-parse HEAD` to `$(git rev-parse --git-dir)/verify-self-pass` before the push; the push guard denies a first push or an MR open without it at HEAD. The MR stays draft; the lead marks it ready.
 
 ## Output
 Engine report shape for `self` per `templates/review.md`, then the three lines for the owner. `/reflect` once if a procedure repeated or a correction came twice.

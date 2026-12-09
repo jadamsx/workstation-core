@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Block `git push` until the project's pre-commit hooks pass on the diff against origin/HEAD."""
+"""Block `git push` until the project's pre-commit hooks pass on the diff against origin/HEAD.
+
+In the work role (`WORKSTATION_ROLE=work`) a first push or an MR open needs the /verify-self pass at HEAD, MRs open as draft, and only the lead marks an MR ready.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +14,9 @@ import subprocess
 import sys
 
 TIMEOUT_S = 25
+PASS_FILE = "verify-self-pass"
+PASS_REASON = "run /verify-self first; the first push of a branch needs its pass at HEAD"
+MR_PASS_REASON = "run /verify-self first; an MR opens only with its pass at HEAD"
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.DOTALL)
 ENV_ASSIGN = re.compile(r"^[A-Za-z_]\w*=")
 PREFIXES = {"sudo", "command", "xargs", "exec", "env"}
@@ -99,6 +105,52 @@ def push_dir(command: str, cwd: str) -> str:
     return os.path.normpath(target)
 
 
+def tool_args(command: str, *forms: tuple[str, str, str]) -> list[str] | None:
+    """Arguments of the first command part that starts with one of `forms` (tool, word, word)."""
+    for tokens in command_parts(command):
+        if (os.path.basename(tokens[0]), *tokens[1:3]) in forms:
+            return tokens[3:]
+    return None
+
+
+def has_upstream(cwd: str) -> bool:
+    return run(["git", "rev-parse", "--abbrev-ref", "@{u}"], cwd).returncode == 0
+
+
+def pass_at_head(cwd: str) -> bool:
+    head = run(["git", "rev-parse", "HEAD"], cwd).stdout.strip()
+    git_dir = run(["git", "rev-parse", "--git-dir"], cwd).stdout.strip()
+    path = os.path.join(cwd, git_dir, PASS_FILE)
+    if not head or not os.path.isfile(path):
+        return False
+    with open(path) as handle:
+        return handle.read().split()[:1] == [head]
+
+
+def check_work_role(command: str, cwd: str) -> None:
+    if tool_args(command, ("gh", "pr", "ready")) is not None or "--ready" in (
+        tool_args(command, ("glab", "mr", "update")) or []
+    ):
+        block(
+            "only the lead marks an MR ready",
+            "Leave the MR draft. The lead reviews it and marks it ready.",
+        )
+    if push_args(command) is not None and not has_upstream(cwd) and not pass_at_head(cwd):
+        block(PASS_REASON, "Run /verify-self, then push again.")
+    mr_args = tool_args(
+        command, ("glab", "mr", "create"), ("gh", "pr", "create")
+    )
+    if mr_args is None:
+        return
+    if not pass_at_head(cwd):
+        block(MR_PASS_REASON, "Run /verify-self, then open the MR again.")
+    if "--draft" not in mr_args and "-d" not in mr_args:
+        block(
+            "MRs from the work tab open as draft",
+            "Add --draft to glab mr create or gh pr create.",
+        )
+
+
 def run(args: list[str], cwd: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         args, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT_S
@@ -138,10 +190,11 @@ def main() -> None:
         sys.exit(0)
 
     command = payload.get("tool_input", {}).get("command", "")
-    args = push_args(command)
-    if args is None:
-        sys.exit(0)
     cwd = push_dir(command, payload.get("cwd") or os.getcwd())
+    if os.environ.get("WORKSTATION_ROLE") == "work":
+        check_work_role(command, cwd)
+    if push_args(command) is None:
+        sys.exit(0)
 
     check_pre_commit(cwd)
 
