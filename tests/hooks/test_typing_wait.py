@@ -176,3 +176,15 @@ class HookTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_handle_calls_the_real_wait_signature(monkeypatch):
+    calls = []
+
+    def fake_wait_for_input(pane, *, limit):
+        calls.append((pane, limit))
+
+    raw = json.dumps({"tool_input": {"command": 'herdr agent prompt w1:p1 "hi"'}})
+    typing_wait.handle(raw, wait=fake_wait_for_input, now=lambda: 0.0)
+    assert calls == [("w1:p1", typing_wait.BUDGET_S)]
+

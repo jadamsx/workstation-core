@@ -39,15 +39,15 @@ def handle(raw: str, wait: Callable[[str, float], object] = wait_for_input,
         left = BUDGET_S - (now() - start)
         if left <= 0:
             return
-        wait(pane, left)
+        wait(pane, limit=left)
 
 
 def main() -> int:
     try:
         handle(sys.stdin.read())
-    except Exception:
+    except Exception as exc:
         # A broken wait must not hold the message back; the send still happens.
-        pass
+        print(f"typing-wait failed, sending anyway: {exc!r}", file=sys.stderr)
     return 0
 
 
