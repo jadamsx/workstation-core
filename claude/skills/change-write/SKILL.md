@@ -12,7 +12,7 @@ Opening or tidying a change. Diagrams: `diagrams`. Posting or updating on the so
 The finished branch and its diff. The tracker key from the branch name, commit bodies or the source issue; never invented. No tracker means no key.
 
 ## Differs
-- Title: `<tracker key if any> <imperative summary>`, in the repo's own convention (recent merged titles show it). Register: `checklists/prose.md` §7 "Change title".
+- Title: `<tracker key if any> <imperative summary>`, in the repo's own convention (recent merged titles show it). Register: `engines/write.md` Registers "Change title".
 - Template: the change template (see `engines/ship.md`), filled per `engines/write.md` "Template handling".
 - Budget: `engines/write.md` "Description budget".
 - A change that moves a boundary adds three lines above its diagram, from the answers the plan already produced, about 35 words in all, and no second design doc:

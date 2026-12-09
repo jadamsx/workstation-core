@@ -1,19 +1,43 @@
 # Write engine
 
-Process for everything a colleague reads: change title and description, ticket, review comment, reply, chat, commit, note. The rules are in `checklists/prose.md` (killer items, §1 to §8); this file is the order of work. Gates, git safety, report and refusals: `engines/common.md`. Source control and tracker mechanics, including template paths: `engines/ship.md`.
+Process for everything a colleague reads: change title and description, ticket, review comment, reply, chat, commit, note. The rules and registers are below; the steps are the order of work. Gates, git safety, report and refusals: `engines/common.md`. Source control and tracker mechanics, including template paths: `engines/ship.md`.
+
+## Rules
+
+1. Write it plainly and literally, the way you'd explain it to a colleague at their desk. Give the reason in ordinary words.
+2. No stock phrases: no setup lines ("Quick one", "Heads up", "The short version"), no punchy kickers or one-line morals at the end ("for no real gain"), no stock apology or pushback lines, no "not X, but Y", no em dashes, no lists of three for rhythm, no clichés, no hype or marketing words (lightweight, robust, ensures).
+3. Be concrete: the thing, where it is, what changed, why.
+4. Mark a view as yours in plain words (I think, imo, to me, or similar).
+5. Keep it short. Only what the reader needs, their points in their order, then stop.
+6. The template or skill format sets the structure. These rules are about the words.
+7. Never invent a fact, key, link or number.
+
+## Registers
+
+- Change title: the repo's title format; command-style, present tense, verb and object, no tagline, no comma flourish. Needs "and": it is two changes.
+- Change description: the problem first, then why this approach. Keep what the diff cannot show; cut file-by-file walks, restated tickets, side fixes and your own process.
+- Commit message: the repo's convention; command-style summary line, body gives the problem and the reason, no ticket key.
+- Ticket: summary of six to eight words, verb and object, no key. Body: the problem in plain words, the real cause, guesses labelled with what would settle them.
+- Ticket comment: facts flat, the specific file or number, no filler section.
+- Review comment: 3 sentences at most; a blocking one states the break, the cost and the fix; others open with `Should fix:` or `Nit:`. Posting rules: `engines/review.md`.
+- Reply to a review comment: concede what is right first, then the evidence; "Fixed in <short sha>: <what>" or "Not fixing: <why>".
+- Code comment: why, never what.
+- Note: plan and design notes are short bullets, each opening with a few bold words naming its point, one fact per bullet, `file:line` refs and numbers kept. Requirements, node table, Progress and Traceability keep their shape. One current statement, no dated "update:" tails.
+- Reports open with `Status:` and a BLUF (`templates/report.md`); `change-write`, `ticket-write` and `standup` are exempt. Guides name one Diátaxis kind (`templates/guide.md`).
+- Editing someone's draft: keep their point and voice, add no claims, and give one short line per non-obvious change.
 
 ## Params
 
 | Param | Values | Effect |
 |---|---|---|
-| `target` | `change`, `ticket`, `comment`, `reply`, `commit`, `note`, `chat` | picks the register in `checklists/prose.md` §7 and the template rule below |
+| `target` | `change`, `ticket`, `comment`, `reply`, `commit`, `note`, `chat` | picks the entry in `## Registers` and the template rule below |
 
 ## Steps
 
-1. Pick the register. One line chat: apply `checklists/prose.md` from memory. Anything longer: read it, killer items first, §7 for the register.
+1. Pick the entry in `## Registers`; the draft follows `## Rules`.
 2. Gather facts from the finished work, not the plan you started with: the diff, the commits, the tracker key, the real state of linked changes. Never invent a key, a link or a number. A missing fact is asked for once.
 3. Take the template (below), then write.
-4. Check the draft against `checklists/prose.md`, quoting the numbers checked.
+4. Before showing the draft, check each line against `## Rules` and rewrite any that breaks one.
 5. Run the three lines (below) and show them. Nothing ships before the owner's OK (`engines/common.md`), except a ship run's one unasked rewrite of its own change description (`engines/ship.md`).
 
 ## Template handling
@@ -27,7 +51,7 @@ Process for everything a colleague reads: change title and description, ticket, 
 
 ## Description budget (change)
 
-- Under 120 words in all (`checklists/prose.md` §6).
+- Under 120 words in all (`## Rules` 5).
 - The "what does this do" section is bullets: one per behaviour change, not per file, four or fewer, one line each.
 - At most one short paragraph after: what will bite the reviewer and the diff cannot show. Often none.
 - Every other section is a line or two, or `N/A`.
@@ -47,7 +71,7 @@ Rewrite from the current state, then re-check against the template and the budge
 
 ## Audit mode
 
-Asked whether a piece reads as machine-written, or to review one: quote each offending line with the rule it breaks and a fix in a few words. Do not rewrite, guess at authorship or score it. Offer the edit afterwards. Editing a draft: `checklists/prose.md` §8; return the text and one short line per non-obvious change; ask when the audience or next action is unclear.
+Asked whether a piece reads as machine-written, or to review one: quote each offending line with the rule it breaks and a fix in a few words. Do not rewrite, guess at authorship or score it. Offer the edit afterwards. Editing a draft: `## Registers`; return the text and one short line per non-obvious change; ask when the audience or next action is unclear.
 
 ## Diagram decision
 

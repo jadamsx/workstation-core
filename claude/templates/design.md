@@ -20,7 +20,7 @@ related_adrs: []
 ---
 # Title as a claim
 
-Prose sections are short bullets (`checklists/prose.md` §7 Note): each opens with a few bold words naming its point, one fact per bullet, `file:line` refs and numbers kept. The Requirements, Node table, Progress and Traceability sections keep the exact shapes below.
+Prose sections are short bullets (`engines/write.md` Registers "Note"): each opens with a few bold words naming its point, one fact per bullet, `file:line` refs and numbers kept. The Requirements, Node table, Progress and Traceability sections keep the exact shapes below.
 
 ## Context and scope
 What exists today, with `file:line`, and what this covers. Say what is out of scope. Assumptions, each stated so the owner can say yes or no.
