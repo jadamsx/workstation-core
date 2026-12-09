@@ -11,6 +11,7 @@ repos: <list>
 spec: plan.agent.md
 ---
 Verdict: <build / already exists / don't>, with the five answers
+Decided: <what the owner signs off, not reopened>
 What changes: <at most 6 numbered items, plain words>
 Diagram: <mermaid, when a flow or boundary moves>
 Nodes: <table: Id, What, Repo, Agent>
@@ -29,7 +30,7 @@ Render `plan.pdf` from `plan.md` only; `wc -l plan.md` must be 120 or less.
 title: <title>
 status: draft
 ---
-Decided: <lines carried to every brief, not reopened>
+Decided: see plan.md; the work tab copies the lines into each brief
 Paths and branches: <repos, worktrees, branch names>
 
 ## <Node id> <title> (<agent>) owns <files>

@@ -60,11 +60,11 @@ Never draft, guess or offer candidate answers. Challenge a vague answer once, th
 
 ## The five answers
 
-The questions are `checklists/design.md` §0. one `premise-attacker` per plan, never several, takes the ticket and nothing else, writes the end state first and applies the simplicity rule (`engines/review.md` Simplicity); the main thread then answers all five. When the owner has already decided the what, the brief passes it as a `Decided:` item: `Decided:` items are not reopened, whether to build is always open. Every finding is sorted per `engines/review.md` "Resolve findings" before use.
+The questions are `checklists/design.md` §0. one `premise-attacker` per plan, never several, takes the ticket and nothing else, writes the end state first and applies `engines/review.md` Simplicity; the main thread then answers all five. When the owner has already decided the what, the brief passes it as a `Decided:` item: `Decided:` items are not reopened, whether to build is always open. Every finding is sorted per `engines/review.md` "Resolve findings" before use.
 
 ## Plan note
 
-One vault note per ticket: `${NOTES_DIR:-~/notes}/projects/<slug>/designs/<KEY>-<slug>.md` (top-level `designs/` when there is no project), linked from `projects/<slug>/index.md`. Write two files: `plan.md` from `templates/plan-summary.md` (owner file, at most 120 lines) and `plan.agent.md` beside it (node specs and every full node field, no cap). Copy `templates/design.md` (`format: v2`) for the vault note, fill its sections in order, write it as a refactor, never an append. Review rounds, handoffs and images stay in `${DRAFTS_DIR:-~/drafts}/projects/<slug>/<key-or-slug>/`, linked by path.
+One vault note per ticket: `${NOTES_DIR:-~/notes}/projects/<slug>/designs/<KEY>-<slug>.md` (top-level `designs/` when there is no project), linked from `projects/<slug>/index.md`. Write two files in `${DRAFTS_DIR:-~/drafts}/projects/<slug>/<key-or-slug>/`, beside `plan.pdf`: `plan.md` from `templates/plan-summary.md` (owner file, at most 120 lines) and `plan.agent.md` (node specs and every full node field, no cap). Copy `templates/design.md` (`format: v2`) for the vault note, fill its sections in order, write it as a refactor, never an append; its `## Node specs` is one link to `plan.agent.md`. Review rounds, handoffs and images stay in `${DRAFTS_DIR:-~/drafts}/projects/<slug>/<key-or-slug>/`, linked by path.
 
 - Where the interview goes: Assumptions under Context and scope, the Not-building list under Goals and non-goals, Shape and the verdict in Design, the past-corrections quotes in Decisions. `notes-lint` fixes the headings, so no new section.
 - Format: prose sections are bullets, each opening with a few bold words naming its point, one fact per bullet, `file:line` refs and numbers kept; nothing cut for brevity, same content in a new shape (`checklists/prose.md` §7 Note). Sections and headings stay as the template has them; Requirements, the node table, Progress and Traceability keep their exact shape because agents read them.
@@ -135,7 +135,7 @@ The plan names what each node must prove (`checklists/design.md` §15); `test-ga
 - A branch that fans out gets one `claim-prover` node depending on every node in it, proving acceptance without touching product code. A straight line gets none.
 - `kind` comes from `node-index kinds`; never invent one.
 
-**Node specs.** Under the table, `## Node specs` has one entry per node, written by the lead, with: interface (names, signatures, types), placement (`file:line` to extend, or the new file), reuse (helpers to call, `file:line`), delete, errors raised, test names, and for access control the gate or rules table extended. Each non-obvious call names its principle. A node a builder must design is not ready.
+**Node specs.** The vault note's `## Node specs` is one link to `plan.agent.md`, which has one entry per node, written by the lead, with: interface (names, signatures, types), placement (`file:line` to extend, or the new file), reuse (helpers to call, `file:line`), delete, errors raised, test names, and for access control the gate or rules table extended. Each non-obvious call names its principle. A node a builder must design is not ready.
 
 **The table is a contract.** Once the owner says go, every row dispatches to the agent and discipline it names. A row that names an agent and is built by the main thread is the run failing silently; `agent: inline` rows are the work tab's own.
 
