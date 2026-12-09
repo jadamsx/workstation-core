@@ -23,7 +23,7 @@ Plans and code alike; nothing else decides depth.
 | Intensity | Round 1 | Round 2 | Round 3 |
 |---|---|---|---|
 | `light` | `cold-reviewer` | fix-check only if round 1 found a Blocker | none |
-| `medium` | `cold-reviewer`; plus `security-reviewer` when auth, input, secrets or permissions are touched | `finding-refuter` fix-check on the fix delta: FIXED, NOT FIXED or REGRESSED | quick confirmation of open findings against the delta |
+| `medium` | `cold-reviewer`; plus `security-reviewer` when auth, input, secrets or permissions are touched | only when round 1 confirmed a Blocker or Should-fix (otherwise `self` ends after round 1 plus the final whole-diff scan): `finding-refuter` fix-check on the fix delta: FIXED, NOT FIXED or REGRESSED | quick confirmation of open findings against the delta |
 | `intense` | in parallel `cold-reviewer`, `clean-code`, `test-gap-auditor`, plus `security-reviewer` as above | as `medium` | as `medium` |
 
 Plan finders: `light` `premise-attacker`; `medium` adds `approach-reviewer`; `intense` adds `approach-reviewer` gap mode and a `researcher` decision-record sweep. `comments`: `finding-refuter` only; `intense` adds `claim-prover` runs.
@@ -113,6 +113,14 @@ No praise label. Deleting code is never a finding. Refuter rulings: CONFIRMED, R
 
 Before reading the diff, write at most 10 lines from the ticket, the decision records, the repo's `CLAUDE.md` and the code on base: what you would change, delete and reuse. A load-bearing claim in the ticket or description is checked here, and a control is followed to the object that enforces it. A decision record beats the surrounding code: a pattern that breaks one is not precedent. Check every place the change stores or reads data against where the decision records say that data lives. Each difference from the change is one of three things. As good or better: say nothing. **Approach:** it should not exist, takes the wrong approach, duplicates something that exists, breaks a decision record, or deepens code that does; it blocks and the call is `stop`. **Excess:** code the reference does not need; style churn in a kept file is not Excess, and never ask to restore lines. A fix moves toward the reference, the same size or smaller unless it fixes a real bug, and a bug counts only when a caller hits it on a real path. In `self` the full bug hunt stays beside the comparison: correctness, tests, fix-check rounds, every severity fixed before push. On `change` and `epic` approach comes first and only Blocker-grade bugs are raised (wrong behaviour on a real path, security, data loss, broken contract); lesser bugs are listed in the report and never posted. "Nothing worth raising" is a normal result. The reference goes in the report.
 
+## Simplicity
+
+Excess includes: a new component where an existing mechanism would do; a more complex option chosen without a verified reason; scope beyond the acceptance criteria; an abstraction with one caller; and any added fallback, retry, gate, flag, escape hatch, compatibility shim or follow-up with no named real failure path a caller hits.
+
+Every Excess finding names the simpler alternative, the estimated lines saved, and the risk of the simpler option.
+
+In `self` fix rounds a fix may not add any of these; a fix that needs one is escalated to the owner. In `comments`, a reviewer comment asking for any of these is declined by default, firmly and with a one-line reason, unless it names a caller who hits the failure on a real path.
+
 ## Pin a real checkout
 
 Never review off the local branch or an unfetched base.
@@ -135,7 +143,7 @@ git -C $WT/head rev-parse HEAD   # MUST equal the head SHA
 | Ticket and links | `change-reader` |
 | Hunt | `cold-reviewer`, `clean-code`, `test-gap-auditor`; `security-reviewer` when routes, auth, input, secrets or permissions are touched |
 | Approach | `approach-reviewer`; `premise-attacker` when the change produces a number |
-| Refute, fix-check | `finding-refuter`: round 2 fix-check, and reproduces draft Blocker and Should-fix findings, the main thread's own included |
+| Refute, fix-check | `finding-refuter`: round 2 fix-check, and reproduces draft Blocker and Should-fix findings |
 | Cross-change, claims, pipeline | `approach-reviewer` gap mode, `caller-mapper`, `claim-prover`, `run-digest` |
 
 Hunt lanes follow `checklists/review-core.md` numbers: `cold-reviewer` §0, 1, 2, 8, 9, 10-15, 17; `clean-code` §3-6; `test-gap-auditor` §7, 16.

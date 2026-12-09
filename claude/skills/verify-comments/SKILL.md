@@ -12,6 +12,7 @@ The comments, or the change URL (its unresolved threads are fetched).
 
 ## Differs
 - Rounds follow `engines/review.md` "Round shapes".
+- Simplicity: `engines/review.md` "Simplicity".
 - Changes nothing and posts nothing; its drafted reply is the text `/plan-fix` posts.
 - Load `house-style` before writing the report.
 - On your own change, fixes follow via `/plan-fix <change>`.
