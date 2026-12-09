@@ -14,7 +14,8 @@ A ticket key, epic, design note or document.
 - Rounds follow `engines/review.md` "Round shapes".
 - Never modifies a ticket, epic or doc under review; the report is a local draft.
 - Load `house-style` before writing the report; check it against `checklists/prose.md` §1-6.
+- Checks `plan.md` is at most 120 lines and `plan.agent.md` has a file:line reference for every edit.
 - Stops early and says so first when `premise-attacker` finds the plan resting on something untrue.
 
 ## Output
-Engine report for `plan` per `templates/review.md`: the call, wrong premises, per-ticket verdicts, what is missing, sequencing, the dissenting case.
+Checks both plan files and the PDF. Engine report for `plan` per `templates/review.md`: the call, wrong premises, per-ticket verdicts, what is missing, sequencing, the dissenting case.

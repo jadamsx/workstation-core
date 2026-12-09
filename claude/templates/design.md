@@ -80,6 +80,9 @@ One row per node. `Owns` lists the paths it may touch. `covers` lists the FR ids
 |---|---|---|---|---|---|---|---|---|
 | N1 | | | | 1 | | | | FR-001 |
 
+## Node specs
+One link to `plan.agent.md`; node facts are not stored twice.
+
 ## Progress
 One line per node, then the ship steps: `- [ ] N1 <title>`, `- [~] N2 <title>` in progress, `- [x] N3 <title>` done, then `- [ ] review`, `- [ ] change`, `- [ ] CI green`. Written when the plan is approved.
 

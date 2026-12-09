@@ -12,6 +12,7 @@ The change URL (or number and project); a batch or a chain of dependent changes:
 
 ## Differs
 - Rounds follow the engine's "Round shapes", `light` by default; the raise is decided from `files.txt` before round 1: a diff touching auth, roles, permissions, input handling or secrets runs at `medium` even at the `light` default, unless the owner named a level. Offer `intense` in one line when the diff touches a migration, money or a public contract.
+- Simplicity: apply `engines/review.md` "Simplicity".
 - Comments follow the engine's "Posting rules".
 - Posting and approving start only on the owner's yes to the engine's post question; it never merges.
 - Ends early at "split first" when the change is too big to review.

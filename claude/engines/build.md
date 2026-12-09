@@ -26,7 +26,7 @@ Never ask for a ticket, or for the input in a particular shape, when one of thes
 3. **Build the graph** (below), after reading the plan's area index in the notes via `code-locator` notes mode. Done when every node passed its gates and its own acceptance.
 4. **Whole-repo gates, once**: a `verify-run` node, `run-digest`. Done when formatter, linter, typecheck, `pre-commit` and the suite ran once on the whole tree, before completion is claimed.
 5. **Prove it** (below). Done when coverage gaps are closed and each stated behaviour ran against the real thing, or "no environment reachable" is said in those words.
-6. **Hand over**: one `self` review at medium across all the wave MRs once they are pushed and green, then mark them all ready, when a ticket key sets a change. Done when the report shows the parallelism and each node's done-check.
+6. **Verify each wave, then push**: when a wave's nodes are done (pre-check and done-check only), run `/verify-self` on that wave's diff (rounds per `engines/review.md`, at most 3), `comment-cutter` and the repo's gates (pre-commit, code gate, prose gate), all locally. Only then push the wave and open its draft MR; the next wave starts at once. After each push babysit CI, conflicts and bot or scanner findings (fix the valid ones, never reply to bots). The work tab never marks an MR ready; the lead does after its whole-change review. Done when the report shows the parallelism and each node's done-check.
 
 A false premise found mid-build, or work outside the plan, stops the run and goes back to plan as a decision node. A Blocker open at round 3 stops the whole run (`engines/review.md`): report what is stuck and do not route around it. A blocked pre-push gate belongs to the `self` review (two fix-and-retry rounds, then stop and show the error).
 
@@ -34,7 +34,7 @@ A false premise found mid-build, or work outside the plan, stops the run and goe
 
 `EnterWorktree` for every repo the plan touches, local-only work included, after `git fetch origin` in that repo. Base is the repo's default branch (`git symbolic-ref refs/remotes/origin/HEAD`; never assume `main`). Location `<repo>/.claude/worktrees/<key>`, key = the ticket key, or `local-<plan-slug>` with none. Branch `<KEY>/<short-description>`; with no key `local/<plan-slug>`, never pushed. One ticket, one tree per repo: isolation is not permission to start a second ticket.
 
-Every node goes to a builder agent with its Node specs entry; independent nodes run in parallel, each in its own worktree `<ticket>-<node>` and agent, never shared. The work tab does quick work outside nodes inline: CI fixes, rebases, thread replies, small review fixes. A node branches from its parent branch: the ticket branch, or the branch of the need that finished last, with its other needs merged in first, so changes stack and the next node starts without waiting for approval.
+Independent nodes each go to a builder in their own worktree `<ticket>-<node>`, never shared; a node marked `inline` the work tab does itself. Builders read `plan.agent.md` (the directory of `plan.md` plus `plan.agent.md`). The work tab does quick work outside nodes inline: CI fixes, rebases, thread replies, small review fixes. A node branches from its parent branch: the ticket branch, or the branch of the need that finished last, with its other needs merged in first, so changes stack and the next node starts without waiting for approval.
 
 ## The graph
 
@@ -67,8 +67,8 @@ In this order, per node:
 1. The node's discipline: the file in `disciplines/` its row names. A node with none is incomplete unless read-only.
 2. The repo's own gates from its CLAUDE.md; a UI change is driven with playwright and the console is clean (`checklists/ui-verify.md`). The bugfix test rule is `disciplines/tdd.md`.
 3. `checklists/build.md` killer items against the node's own diff, quoting the numbers.
-4. **Pre-check gate.** `run-digest` runs lint, types and the targeted tests in the node's worktree, once, before its done-check. A failure goes back to the builder, for two fix attempts, then stop and show the error. A failure that already exists at the node's parent stops the work tab and asks the lead; no done-check starts until the owner answers. It starts on a green result. The node's focused proof runs through `run-digest` or `claim-prover` in the node's worktree.
-5. **Done check**, last before the node counts as done, with no node review (the one review is the `self` review of the whole build). Git computes the Owns diff (`git diff <parent> -- <owns>`); `done-check`, an agent or inline, checks the node's acceptance and the plan's `Decided:` and `Not-building:` lines against it, quoting the line for each deviation. The report carries `Done-check: pass` or `Done-check: deviation <sha>`, the sha being the commit checked; a job with no diff (an ops job) carries `Done-check: n/a (no diff)`. `done-check` reruns after any commit that follows the check. A deviation goes to the lead as a question.
+4. **Pre-check gate.** The work tab runs lint, types and the targeted tests in the node's worktree inline, once, before its done-check (`run-digest` only when the output passes 50 lines). A failure goes back to the builder, for two fix attempts, then stop and show the error. A failure that already exists at the node's parent stops the work tab and asks the lead; no done-check starts until the owner answers. It starts on a green result. The node's focused proof runs through `run-digest` or `claim-prover` in the node's worktree.
+5. **Done check**, last before the node counts as done, with no node review (the `self` review runs per wave, step 6). Git computes the Owns diff (`git diff <parent> -- <owns>`); the work tab checks inline by default (the `done-check` agent only for a node over 300 changed lines), the node's acceptance and the plan's `Decided:` and `Not-building:` lines against it, quoting the line for each deviation. The report carries `Done-check: pass` or `Done-check: deviation <sha>`, the sha being the commit checked; a job with no diff (an ops job) carries `Done-check: n/a (no diff)`. `done-check` reruns after any commit that follows the check. A deviation goes to the lead as a question.
 
 The main thread holds the table, the graph and the findings.
 
@@ -93,4 +93,4 @@ Reasoning about a response shape is not verification, and "the tests would confi
 
 ## Output
 
-The node table with start times, actual cost and done-check per node; the nodes run in parallel against the plan's maximum; anything left open with a position on each; then the hand-off to the `self` review. Report shape: `engines/common.md`.
+The node table with start times, actual cost and done-check per node; the nodes run in parallel against the plan's maximum; anything left open with a position on each; then the push of the wave. Report shape: `engines/common.md`.

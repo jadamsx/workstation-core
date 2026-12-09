@@ -6,14 +6,12 @@ Never simplify away: validation at trust boundaries, data-loss handling, securit
 This codebase is yours, and you will keep building on it: merge duplicates you meet, fix related bugs and restructure what is in the way. Never add a second function beside one that already does the job. Reviews are the gate.
 
 ## Architecture
-- SOLID, DRY, YAGNI. Composition over inheritance.
 - Decouple business logic from transport and storage. Adapters only when they improve clarity.
 - No speculative generalization. Abstractions proportional to current complexity.
 
 ## Code quality
-- Write code a senior engineer would merge with minimal comments. Clarity over cleverness.
 - Preserve existing project conventions unless there is a strong reason not to. Minimize diff size.
-- Explicit data flow over hidden state. Small, focused functions.
+- Explicit data flow over hidden state.
 
 ## Other code rules
 - Python: type hints, `uv`, configuration and prompts in one place, no unnecessary async. Google/ReST docstrings on public APIs.

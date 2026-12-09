@@ -9,7 +9,7 @@ Change links.
 ## Differs
 Reads go through `change-reader`; a failed read is `blocked`, never nothing new. Messages go to the work tab's pane via `herdr agent prompt`. Per change, each wake:
 - Red CI or a conflict: one line to the work tab naming the change and the failure.
-- New human threads: `/verify-comments`, then `/plan-fix`, and hand the plan to the work tab.
+- New human threads: strict `/verify-comments` (apply `engines/review.md` "Simplicity"), then `/plan-fix` fixing only what is valid and sending real decisions to the owner; hand the plan to the work tab, which replies after the fix plan's push.
 - Re-request review from non-approvers other than the owner, only when the head sha differs from the one last re-requested.
 - Stop and report only on a Blocker, a `blocked` from the work tab, or all changes approved, green and conflict-free.
 ## Output

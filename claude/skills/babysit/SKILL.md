@@ -11,6 +11,7 @@ After a change is open, or the owner says babysit. Reviewing happens before the 
 A change URL or `<project> #<number>`. Absent: the change for the current branch. Optional `timeout=<minutes>`, default 120 minutes of wall-clock from when babysit begins. A non-numeric or zero value falls back to the default.
 
 ## Differs
+- Fixes valid automated findings; never replies to bot threads.
 - Never stops to ask; only reports.
 - Rewrites the title and description once at the start, without being asked, via `change-write`.
 - Human threads are the lead's (`/babysit-to-merge`). After a fix plan's push, the worker posts its replies and resolves fixed threads per `/plan-fix`.

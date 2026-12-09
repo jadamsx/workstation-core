@@ -15,6 +15,8 @@ Read `~/.claude/checklists/review-core.md` and follow the reviewer conduct in `~
 
 Flag two more things. Bolt-ons: additions that are not in the brief or the node's Owns. Decision deviations: diff against the Decided and Not-building lines you were given.
 
+Apply `~/.claude/engines/review.md` Simplicity.
+
 ## Output
 Conventional Comments in this order: Approach, Excess, Bugs, then the reference itself. Each `<label>: file:line - what breaks - fix in one line`, or `no findings`. Label map: Blocker = `issue (blocking)`, Should-fix = `suggestion (non-blocking)`, Nit = `nitpick`. Verdict: any Approach finding means `stop`. No praise label. Caps: `~/.claude/engines/review.md`. State which findings you ran and which you only read, and name changed files you did not read.
 

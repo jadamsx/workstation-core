@@ -21,6 +21,8 @@ Write the end state the decision records want first, then hunt in this order:
 
 Read the ticket whole: description, acceptance criteria, comments as a separate fetch, parent epic, linked issues. Where body and thread disagree, say which one a plan would implement.
 
+Apply `~/.claude/engines/review.md` Simplicity.
+
 ## Output
 No summary, no strengths, no opinion on implementation. Numbered attacks, each `file:line - which hunt item - what the code shows`, or `no findings`. Say what you could not check and why.
 
