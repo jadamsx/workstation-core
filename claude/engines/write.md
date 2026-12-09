@@ -23,7 +23,7 @@ Process for everything a colleague reads: change title and description, ticket, 
 - Reply to a review comment: concede what is right first, then the evidence; "Fixed in <short sha>: <what>" or "Not fixing: <why>".
 - Code comment: why, never what.
 - Note: plan and design notes are short bullets, each opening with a few bold words naming its point, one fact per bullet, `file:line` refs and numbers kept. Requirements, node table, Progress and Traceability keep their shape. One current statement, no dated "update:" tails.
-- Reports open with `Status:` and a BLUF (`templates/report.md`); `change-write`, `ticket-write` and `standup` are exempt. Guides name one Diátaxis kind (`templates/guide.md`).
+- Reports open with `Status:` and a BLUF (`templates/report.md`); the change, ticket and standup writers are exempt. Guides name one Diátaxis kind (`templates/guide.md`).
 - Editing someone's draft: keep their point and voice, add no claims, and give one short line per non-obvious change.
 
 ## Params
