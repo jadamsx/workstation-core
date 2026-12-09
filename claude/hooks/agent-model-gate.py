@@ -53,6 +53,19 @@ def block(message: str) -> None:
     sys.exit(2)
 
 
+def full_id_alias(model: str | None) -> str | None:
+    if not model or not model.startswith("claude-"):
+        return None
+    match = re.search(r"opus|sonnet|haiku", model)
+    return match.group(0) if match else None
+
+
+def allow(tool_input: dict, rewritten: bool) -> None:
+    if rewritten:
+        allow_with_default(tool_input, tool_input["model"])
+    sys.exit(0)
+
+
 def allow_with_default(tool_input: dict, model: str) -> None:
     print(
         json.dumps(
@@ -79,6 +92,9 @@ def main() -> None:
     agent = tool_input.get("subagent_type") or "general-purpose"
     if agent == "fork":
         sys.exit(0)
+    alias = full_id_alias(tool_input.get("model"))
+    if alias:
+        tool_input = {**tool_input, "model": alias}
     model = tool_input.get("model")
     pin = pinned_model(agent)
     name = agent.split(":")[-1]
@@ -86,13 +102,13 @@ def main() -> None:
     if model is None and is_bare_builtin(agent):
         allow_with_default(tool_input, BUILTIN_DEFAULT_SONNET[agent.lower()])
     if pin and model in (None, pin):
-        sys.exit(0)
+        allow(tool_input, alias is not None)
     if model is None:
         allow_with_default(tool_input, "sonnet")
     if model == "opus" and name in OPUS_OVERRIDE:
-        sys.exit(0)
+        allow(tool_input, alias is not None)
     if model in CHEAP:
-        sys.exit(0)
+        allow(tool_input, alias is not None)
     if pin:
         block(
             f"{agent} is pinned to {pin}; omit model or pass {pin!r} (opus only for {sorted(OPUS_OVERRIDE) or 'none'})."

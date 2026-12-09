@@ -436,6 +436,17 @@ class AgentModelGateTest(unittest.TestCase):
             result = self.spawn(prompt="x", subagent_type="Explore", model=model)
             self.assertEqual((result.returncode, result.stdout), (0, ""))
 
+    def test_full_sonnet_id_allowed_as_alias(self) -> None:
+        tool_input = {"prompt": "x", "subagent_type": "no-such-agent-xyz", "model": "claude-sonnet-4-6"}
+        result = self.spawn(**tool_input)
+        self.assertEqual(result.returncode, 0)
+        out = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(out["updatedInput"], {**tool_input, "model": "sonnet"})
+
+    def test_full_opus_id_blocked_without_override(self) -> None:
+        result = self.spawn(prompt="x", subagent_type="no-such-agent-xyz", model="claude-opus-4-1")
+        self.assertEqual(result.returncode, 2)
+
     def test_opus_on_builtin_blocked(self) -> None:
         self.assertEqual(
             self.spawn(prompt="x", subagent_type="Explore", model="opus").returncode, 2
