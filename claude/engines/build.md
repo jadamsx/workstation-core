@@ -89,7 +89,9 @@ Reuse before writing: this codebase, then stdlib, then an installed dependency. 
 | Two or more services, a contract, a schema | the full local stack, end to end |
 | Something already merged | the deployed environment |
 
-Reasoning about a response shape is not verification, and "the tests would confirm" has confirmed nothing. Where no environment is reachable, say so in those words. Name what already ran in the dispatch prompt and ask for a spot-check or a targeted reproduction of specific claims. **A test result that contradicts the expectation means the code is the suspect, not the test:** investigate before touching the test.
+Test type per change: UI is a playwright drive (`checklists/ui-verify.md`); e2e or API runs against the local stack; an eval change runs the eval suite against its baseline; a plan or dry-run change pastes the dry-run output; logic runs the suite. A bug fix ends by re-running the original reproduction on the final code and pasting its before and after output. The step is required before the first push or MR open, run once on the whole change; `claim-prover` in whole-change mode writes `verify-verdict` at HEAD, which the push guard checks.
+
+Reasoning about a response shape is not verification, and "the tests would confirm" has confirmed nothing. Where no environment is reachable, say so in those words; the verdict is then `NOENV`. Name what already ran in the dispatch prompt and ask for a spot-check or a targeted reproduction of specific claims. **A test result that contradicts the expectation means the code is the suspect, not the test:** investigate before touching the test.
 
 ## Output
 
