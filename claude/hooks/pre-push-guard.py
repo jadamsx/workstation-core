@@ -14,6 +14,9 @@ TIMEOUT_S = 25
 PASS_FILE = "verify-self-pass"
 PASS_REASON = "run /verify-self first; the first push of a branch needs its pass at HEAD"
 MR_PASS_REASON = "run /verify-self first; an MR opens only with its pass at HEAD"
+VERDICT_FILE = "verify-verdict"
+VERDICT_REASON = "the first push or MR needs the claim-prover verdict at HEAD in .git/verify-verdict"
+VERDICT_FIX = "Run claim-prover in whole-change mode (the verify-self skill does); it writes the file on PASS or NOENV."
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.DOTALL)
 ENV_ASSIGN = re.compile(r"^[A-Za-z_]\w*=")
 PREFIXES = {"sudo", "command", "xargs", "exec", "env"}
@@ -119,14 +122,24 @@ def on_remote(cwd: str) -> bool:
     return bool(branch) and run(["git", "show-ref", "--verify", "--quiet", ref], cwd).returncode == 0
 
 
-def pass_at_head(cwd: str) -> bool:
+def git_dir_tokens(cwd: str, name: str) -> tuple[str, list[str]]:
     head = run(["git", "rev-parse", "HEAD"], cwd).stdout.strip()
     git_dir = run(["git", "rev-parse", "--git-dir"], cwd).stdout.strip()
-    path = os.path.join(cwd, git_dir, PASS_FILE)
+    path = os.path.join(cwd, git_dir, name)
     if not head or not os.path.isfile(path):
-        return False
+        return head, []
     with open(path) as handle:
-        return handle.read().split()[:1] == [head]
+        return head, handle.read().split()
+
+
+def pass_at_head(cwd: str) -> bool:
+    head, tokens = git_dir_tokens(cwd, PASS_FILE)
+    return tokens[:1] == [head]
+
+
+def verdict_at_head(cwd: str) -> bool:
+    head, tokens = git_dir_tokens(cwd, VERDICT_FILE)
+    return len(tokens) == 3 and tokens[0] == head and tokens[1] in ("PASS", "NOENV") and tokens[2] == "claim-prover"
 
 
 def check_work_role(command: str, cwd: str) -> None:
@@ -138,14 +151,19 @@ def check_work_role(command: str, cwd: str) -> None:
             "only the lead marks an MR ready",
             "Leave the MR draft. The lead reviews it and marks it ready.",
         )
-    if push_args(command) is not None and not on_remote(cwd) and not pass_at_head(cwd):
-        block(PASS_REASON, "Run /verify-self, then push again.")
+    if push_args(command) is not None and not on_remote(cwd):
+        if not pass_at_head(cwd):
+            block(PASS_REASON, "Run /verify-self, then push again.")
+        if not verdict_at_head(cwd):
+            block(VERDICT_REASON, VERDICT_FIX)
     glab_args = tool_args(command, ("glab", "mr", "create"))
     gh_args = tool_args(command, ("gh", "pr", "create"))
     if glab_args is None and gh_args is None:
         return
     if not pass_at_head(cwd):
         block(MR_PASS_REASON, "Run /verify-self, then open the MR again.")
+    if not verdict_at_head(cwd):
+        block(VERDICT_REASON, VERDICT_FIX)
     if "--draft" not in (glab_args or []) + (gh_args or []) and "-d" not in (gh_args or []):
         block(
             "MRs from the work tab open as draft",

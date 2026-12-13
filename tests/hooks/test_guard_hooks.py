@@ -222,6 +222,10 @@ class WorkRolePushGuardTest(unittest.TestCase):
         sha = sha or git(self.repo, "rev-parse", "HEAD")
         (self.repo / ".git" / "verify-self-pass").write_text(f"{sha} verified\n")
 
+    def write_verdict(self, sha: str | None = None, result: str = "PASS", agent: str = "claim-prover") -> None:
+        sha = sha or git(self.repo, "rev-parse", "HEAD")
+        (self.repo / ".git" / "verify-verdict").write_text(f"{sha} {result} {agent}\n")
+
     def set_upstream(self) -> None:
         remote = self.root / "remote.git"
         git(self.root, "init", "-q", "--bare", str(remote))
@@ -259,11 +263,13 @@ class WorkRolePushGuardTest(unittest.TestCase):
 
     def test_draft_short_flag_counts_for_gh_only(self) -> None:
         self.write_pass()
+        self.write_verdict()
         self.assertEqual(self.hook("gh pr create -d --title T").returncode, 0)
         self.assertEqual(self.hook("glab mr create -d --title T").returncode, 2)
 
     def test_global_flags_before_subcommand_still_checked(self) -> None:
         self.write_pass()
+        self.write_verdict()
         for command in (
             "gh -R o/r pr create --title T",
             "gh --repo o/r pr create --title T",
@@ -284,6 +290,7 @@ class WorkRolePushGuardTest(unittest.TestCase):
 
     def test_first_push_with_pass_at_head_allowed(self) -> None:
         self.write_pass()
+        self.write_verdict()
         self.assertEqual(self.hook("git push").returncode, 0)
 
     def test_pass_for_older_sha_blocked(self) -> None:
@@ -294,8 +301,32 @@ class WorkRolePushGuardTest(unittest.TestCase):
         self.set_upstream()
         self.assertEqual(self.hook("git push").returncode, 0)
 
+    def test_first_push_without_verdict_blocked(self) -> None:
+        self.write_pass()
+        result = self.hook("git push")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("verify-verdict", result.stderr)
+
+    def test_verdict_not_passing_at_head_blocked(self) -> None:
+        self.write_pass()
+        for sha, result, agent in (
+            (None, "FAIL", "claim-prover"),
+            ("0" * 40, "PASS", "claim-prover"),
+            (None, "PASS", "builder"),
+        ):
+            with self.subTest(sha=sha, result=result, agent=agent):
+                self.write_verdict(sha, result, agent)
+                self.assertEqual(self.hook("git push").returncode, 2)
+                self.assertEqual(self.hook("glab mr create --draft --title T").returncode, 2)
+
+    def test_noenv_verdict_allowed(self) -> None:
+        self.write_pass()
+        self.write_verdict(result="NOENV")
+        self.assertEqual(self.hook("git push").returncode, 0)
+
     def test_mr_create_without_draft_blocked(self) -> None:
         self.write_pass()
+        self.write_verdict()
         for command in ("glab mr create --title T", "gh pr create --title T"):
             with self.subTest(command=command):
                 result = self.hook(command)
@@ -307,6 +338,7 @@ class WorkRolePushGuardTest(unittest.TestCase):
 
     def test_mr_create_with_draft_and_pass_allowed(self) -> None:
         self.write_pass()
+        self.write_verdict()
         for command in (
             "glab mr create --draft --title T",
             "gh pr create --draft --title T",
