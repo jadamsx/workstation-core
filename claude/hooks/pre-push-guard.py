@@ -15,7 +15,7 @@ PASS_FILE = "verify-self-pass"
 PASS_REASON = "run /verify-self first; the first push of a branch needs its pass at HEAD"
 MR_PASS_REASON = "run /verify-self first; an MR opens only with its pass at HEAD"
 VERDICT_FILE = "verify-verdict"
-VERDICT_REASON = "the first push or MR needs the claim-prover verdict at HEAD in .git/verify-verdict"
+VERDICT_REASON = "the first push or MR needs the claim-prover verdict at HEAD in the git dir's verify-verdict"
 VERDICT_FIX = "Run claim-prover in whole-change mode (the verify-self skill does); it writes the file on PASS or NOENV."
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.DOTALL)
 ENV_ASSIGN = re.compile(r"^[A-Za-z_]\w*=")

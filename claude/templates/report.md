@@ -2,7 +2,7 @@ Status: <done / decision>
 BLUF: <outcome, then what you need from the reader, or "nothing">
 
 Ran: <command> → <result, with the numbers>
-Evidence: <each claim, labelled evidence, measured, inferred or guess>
+Evidence: <each claim with its file:line or output, or labelled measured, inferred or guess>
 Not changed: <what you could have changed and did not>
 Omitted: <what you left out, with its trigger>
 Out: <anything needing the owner or another node>
