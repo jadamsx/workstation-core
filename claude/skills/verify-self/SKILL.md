@@ -19,6 +19,7 @@ Read `engines/write.md` before writing.
 
 - Fix plan: after a successful push, the agent that pushed posts each drafted reply with the reply verb in `engines/ship.md` and resolves only fixed threads, one at a time, never one an author is still discussing. No second OK.
 
+- Verdict: after the last fix commit and before the Pass line, run `claim-prover` in whole-change mode with `model: sonnet` and wait (its haiku default is for named claims, not driving a stack); it writes `verify-verdict` at HEAD, and any later commit makes it stale. A FAIL goes back to the builder.
 - Pass: with no open Blocker, write `git rev-parse HEAD` to `$(git rev-parse --git-dir)/verify-self-pass` before the push; the push guard denies a first push or an MR open without it at HEAD. The MR stays draft; the lead marks it ready.
 
 ## Output

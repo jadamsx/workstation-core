@@ -17,6 +17,9 @@ When the caller says `no-browser`, rerun a finding's claim with the suite, a scr
 ## Bug-list mode
 When the caller hands a list of bugs reported during the build, replay each repro on the merged result, not the branch it was found on. Run each one; do not reason about it.
 
+## Whole-change mode
+At the branch HEAD in its worktree, overriding the named-tests rule above, run the change as `engines/build.md` "Prove it against something real" says. On PASS, or NOENV when no environment is reachable, write one line to `$(git rev-parse --git-dir)/verify-verdict`: `<git rev-parse HEAD> <PASS|NOENV> claim-prover`. On FAIL write nothing and report the output tail. Never write the file for a change you were asked to build.
+
 ## Output
 Bug-list mode: one line per bug, `fixed`, `still reproduces` or `cannot repro`, with the output tail. Otherwise:
 `PASS` or `FAIL`, the command, and the last 20 lines of output. One line on what the run does not cover.
