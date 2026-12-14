@@ -67,6 +67,9 @@ class PrepareTest(unittest.TestCase):
         self.assertEqual(blocks, 1)
         self.assertEqual(diagram(html), "flowchart LR\n  A --&gt; B")
 
+    def test_mermaid_init_uses_the_coloured_default_theme(self) -> None:
+        self.assertIn('theme: "default"', self.md_pdf.MERMAID_INIT)
+
     def test_note_text_resembling_a_placeholder_stays(self) -> None:
         html, _ = self.md_pdf.render_html("MERMAIDBLOCK0\n\n```mermaid\nflowchart LR\n  A --> B\n```\n")
         self.assertIn("MERMAIDBLOCK0", html)

@@ -26,7 +26,7 @@ import markdown
 
 MERMAID_SRC = "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"
 MERMAID_SRI = "sha384-WmdflGW9aGfoBdHc4rRyWzYuAjEmDwMdGdiPNacbwfGKxBW/SO6guzuQ76qjnSlr"
-MERMAID_INIT = 'mermaid.initialize({ startOnLoad: true, theme: "neutral" });'
+MERMAID_INIT = 'mermaid.initialize({ startOnLoad: true, theme: "default" });'
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 CHROME_NAMES = ("google-chrome", "chromium", "chromium-browser", "chrome")
 FRONT_MATTER = re.compile(r"\A---[ \t]*\n.*?\n---[ \t]*\n", re.S)

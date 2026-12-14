@@ -26,7 +26,13 @@ Verdict: **<build / already exists / don't>.** <One or two sentences: why, in pl
 
 ```mermaid
 flowchart LR
-  <before and after, or the path the change touches; every plan has one>
+  <before and after, or the path the change touches; every plan has one; every node takes a class below>
+  classDef new      fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+  classDef changed  fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef old      fill:#f3f4f6,stroke:#9ca3af,stroke-dasharray:4 3,color:#4b5563
+  classDef refused  fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef store    fill:#fef3c7,stroke:#d97706,color:#78350f
+  classDef external fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
 ```
 
 ## Nodes
