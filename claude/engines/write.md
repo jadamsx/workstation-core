@@ -19,7 +19,7 @@ Process for everything a colleague reads: change title and description, ticket, 
 - Commit message: the repo's convention; command-style summary line, body gives the problem and the reason, no ticket key.
 - Ticket: summary of six to eight words, verb and object, no key. Body: the problem in plain words, the real cause, guesses labelled with what would settle them.
 - Ticket comment: facts flat, the specific file or number, no filler section.
-- Review comment: 3 sentences at most; a blocking one states the break, the cost and the fix; others open with `Should fix:` or `Nit:`. Posting rules: `engines/review.md`.
+- Review comment: 3 sentences at most, plain words: what breaks, why it matters, what to do. No "Should fix" or "Nit" prefix, no line counts. Posting rules: `engines/review.md`.
 - Reply to a review comment: concede what is right first, then the evidence; "Fixed in <short sha>: <what>" or "Not fixing: <why>".
 - Code comment: why, never what.
 - Note: plan and design notes are short bullets, each opening with a few bold words naming its point, one fact per bullet, `file:line` refs and numbers kept. Requirements, node table, Progress and Traceability keep their shape. One current statement, no dated "update:" tails.
