@@ -30,7 +30,7 @@ Dropped: <finding, why it did not reproduce>
 Suggested comments: <Conventional Comments>
 Next: <one action>
 ```
-Labels: Blocker is `issue (blocking)`, Should-fix is `suggestion (non-blocking)`. Nit is for `self` only, never posted.
+Labels: Blocker is `issue (blocking)`, Should-fix is `suggestion (non-blocking)`. Nit is for `self` only. On others' changes only Blocker is posted.
 
 ## Threads
 Thread ids posted on the change, one per line with the path:line and whether it is resolved.
