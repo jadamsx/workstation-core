@@ -71,3 +71,40 @@ Done when: <command and result>
 ## Ship
 <PR and ship steps, commands>
 ```
+
+# Design note (vault, from `templates/design.md`)
+
+- Where the interview goes: Assumptions under Context and scope, the Not-building list under Goals and non-goals, Shape and the verdict in Design, the past-corrections quotes in Decisions. `notes-lint` fixes the headings, so no new section.
+- Format: prose sections are bullets, each opening with a few bold words naming its point, one fact per bullet, `file:line` refs and numbers kept; nothing cut for brevity, same content in a new shape (`engines/write.md` Registers "Note"). Sections and headings stay as the template has them; Requirements, the node table, Progress and Traceability keep their exact shape because agents read them.
+- Shape: the design after the change, with the three lines from `engines/write.md` when a boundary moves, and the expected lines removed against added. A plan that only adds says why nothing goes.
+- `## Progress` is one `- [ ] N1 <title>` line per node, then `- [ ] review`, `- [ ] change`, `- [ ] CI green`.
+
+## Plan header
+
+One field per line. Empty means the check that reads it is skipped (`engines/review.md` "Post-completion checks").
+
+| Field | Holds | Drives |
+|---|---|---|
+| size, repos, plan kind | as stated | routing |
+| `vault` | paths of the notes used, or `nothing relevant` | the lookup is on record |
+| `concurrency_cap` | `build_concurrency_cap` from `claude/resource-policy.json` (default 6), copied at planning | how many nodes the build runs at once |
+| `risk_flows` | named end-to-end flows, each with start and expected end state | flows, edge cases |
+| `roles` | roles and the actions each may and may not do | `role-tester` |
+| `hot_path` | endpoint or flow, target p95, error budget, expected load | `perf-tester` |
+| `migrations` | yes or no, reversible yes or no, expected row scale | `migration-verifier`, rollback |
+| `frames` | design frame URLs with node ids, and which are shared platform components | frame diff, a11y states |
+| `flags` | flag names and defaults | on/off test, rollback |
+| `signals` | metrics, alerts and events the change must emit | `ops-readiness-auditor` |
+| `deps_added` | filled by the builder, never the planner | dependency and licence scan |
+
+## Spec and coverage
+
+| Part | Sections | Written by |
+|---|---|---|
+| Team review | Context and scope, Goals and non-goals, Design, Alternatives considered, Cross-cutting concerns | epic and story in full; task and bug may drop them |
+| Spec | User Scenarios & Testing (Given/When/Then), Requirements (`FR-001: System MUST ...`), Success Criteria (`SC-001`) | epic and story in full; task and bug need Requirements only; a spike has one FR for the finding it must produce |
+| Build | Plan header, Node table with `covers`, Node specs, Progress, Traceability, Decisions, Traps, Out, Links | every plan |
+
+- One FR per ticket acceptance criterion; behaviour a tester drives is also a scenario. A bug's FR-001 is the symptom gone plus the unchanged behaviour. An unanswered question stays `[NEEDS CLARIFICATION: ...]`; none may remain at approval.
+- Every FR is covered by at least one node and every node covers at least one FR; a verification node lists the FRs it proves.
+- Traceability: one row per FR and SC (Req, Nodes, Test, Status `open`), filled from real runs at the `self` review. An SC with a number also sets the plan field whose agent proves it (`hot_path`, `frames`).

@@ -11,6 +11,7 @@ Comments pasted in, or a change whose threads need judging before anything chang
 The comments, or the change URL (its unresolved threads are fetched).
 
 ## Differs
+- The mode's steps and pinned checkout are in `engines/review-others.md`.
 - Rounds follow `engines/review.md` "Round shapes".
 - Simplicity: `engines/review.md` "Simplicity".
 - Changes nothing and posts nothing; its drafted reply is the text `/plan-fix` posts.
