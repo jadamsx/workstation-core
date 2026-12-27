@@ -28,7 +28,7 @@ A named node or piece is what gets built. A named epic piece's "Done when" is it
 
 ## Stops
 
-- A false premise found mid-build, or one of the stop cases below, stops the run and goes back to plan as a decision node. A request that adds scope beyond the node table goes back the same way.
+- A false premise found mid-build, or one of the cases in the next bullet, stops the run and goes back to plan as a decision node. A request that adds scope beyond the node table goes back the same way.
 - A node that needs a file outside its `owns` reports `scope-grew`. The work tab fixes a merge conflict, or one such extra file, itself and logs it under the note's `## Decisions`. It still stops for a scope change, a changed interface or `Decided:` line, a destructive action, anything shared, or a file another running node owns; a build change that meets one of these is a decision node in the table before building.
 - A Blocker open at round 2 stops only that wave and its dependents (`engines/review.md`): report what is stuck and do not route around it.
 - A blocked pre-push gate belongs to the `self` review (`engines/ship.md` "Push gate").

@@ -14,7 +14,7 @@ The bar in the brief is the whole bar: reviewers add no checks or rounds the pla
 | `intensity` | `light` (default), `medium`, `intense` |
 | `target` | branch, change URL, epic key, list of URLs, pasted comments, ticket or doc |
 
-The owner's argument wins. `self` runs at `medium` (2 rounds); other modes default to `light`. The raise is decided from `files.txt` before round 1: a diff touching auth, roles, permissions, input handling or secrets runs at `medium` even at the `light` default, unless the owner named a level.
+The owner's argument wins. `self` runs at `medium` (2 rounds); the raise is decided from `files.txt` before round 1: a diff touching auth, roles, permissions, input handling or secrets runs at `medium` even at the `light` default, unless the owner named a level. Other modes default to `light`.
 
 ## Round shapes
 
