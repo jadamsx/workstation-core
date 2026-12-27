@@ -23,7 +23,7 @@ Quote the numbers you checked in the report. An item you skipped is named, with 
 
 ## Reference
 
-Process: engines/review.md (reference answer, pin, hunt lanes, refute, confirm, briefing, severity, reviewer conduct, rounds).
+Process: engines/review.md (reference answer, hunt lanes, refute, confirm, briefing, severity, reviewer conduct, rounds). Pinning a checkout: `engines/review-others.md`.
 
 ## 0. Context: ticket, decision records, plan
 - Every acceptance criterion is met or named as another change's job; an unmet one is a scope question, resolve it against the change description.

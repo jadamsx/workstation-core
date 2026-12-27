@@ -5,7 +5,7 @@ engine: ship
 params: {phase: loop, target: current-branch}
 ---
 ## When
-After a change is open, or the owner says babysit. Reviewing happens before the push (`engines/review.md`, mode `self`); human threads on the change are judged by mode `comments`.
+After a change is open, or the owner says babysit. Reviewing happens before the push (`engines/review.md`, mode `self`); human threads on the change are judged by mode `comments` in `engines/review-others.md`.
 
 ## Inputs
 A change URL or `<project> #<number>`. Absent: the change for the current branch. Optional `timeout=<minutes>`, default 120 minutes of wall-clock from when babysit begins. A non-numeric or zero value falls back to the default.

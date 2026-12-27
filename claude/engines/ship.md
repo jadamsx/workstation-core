@@ -56,7 +56,7 @@ Any review app or plugin: GitHub Copilot code review, CodeRabbit, Danger, a revi
 - Valid: fix it in the code, silently, through a `builder`. Invalid or hallucinated: never stop for it. Log it in chat under `## Dismissed automated comments`, one line of reasoning each.
 - Scanner and code-quality findings: read once those jobs finish, not the whole pipeline, from the annotations or the report above. The pipeline publishes none: say "no code quality report" in one line and move on, never read other jobs' logs instead. Only findings this change introduced (compare with the base branch) are in scope; say so in one line for the rest.
 - A correct finding is fixed in the code, never by raising a threshold. A wrong one goes under `## Dismissed scanner findings` with one line why. A genuine exception gets an inline waiver with its reason, never a bare one.
-- Human reviewers' comments are not handled here: they are judged by `engines/review.md` mode `comments`, then fixed.
+- Human reviewers' comments are not handled here: they are judged by `engines/review-others.md` mode `comments`, then fixed.
 
 ## Push gate
 
