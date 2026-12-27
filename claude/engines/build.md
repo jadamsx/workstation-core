@@ -46,7 +46,7 @@ Start each node as soon as all its needs are done, up to `build_concurrency_cap`
 
 - The work tab never idle-waits on a ready node. With none ready, `/loop` wakes it to check the running gate, retry or review.
 - One gate per app runs at a time (`engines/common.md` "Delegation"); the others queue and their nodes keep building. Each app keeps its own worker cap from the resource policy, and no browser gate is shared across apps.
-- A wave groups commits, rebuild and MR, and never bars a start: later-wave nodes start even while an earlier wave is in review, and land on the ticket branch only after that wave is pushed.
+- A wave groups commits, rebuild and MR, and never bars a start: later-wave nodes start even while an earlier wave is in review, and land on the ticket branch only after that wave is pushed (with no push, after its checks pass).
 - When a wave's nodes are done, the main thread lands their branches on the ticket branch in node order, one commit group per repo trailed `Wave: Wn`, removes node worktrees, rebuilds the stack with the plan's stack file, then takes step 6. Pushes stay in wave order; no end-of-build mega push.
 - A review fix in an earlier wave is merged into every started node branch that needs it, before that node's pre-check. Whole-diff rounds belong to the `self` review.
 - Node builders run only their focused proof plus lint and types on touched files (the rest is step 4), and share the repo's caches so setup stays cheap.
