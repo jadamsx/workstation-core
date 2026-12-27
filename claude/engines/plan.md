@@ -17,7 +17,7 @@ Planning: sizing, interview, the plan note, the node table. Epic mode: `engines/
 4. Verdict: the end state the decision records want, then the five answers (below), then the call: `build`, `build reduced`, `replace first` or `don't build`. `replace first` puts the removal of the violating code in the first node. `don't build` or `already exists` ends the run: no plan, no branch, no code. Done when each answer carries a `file:line`, `N/A` plus why, or `unknown` (which blocks).
 5. Read and locate: the ticket and its comments, the notes, the code, every caller of anything exported. Epic: `engines/plan-epic.md`. Done when every file and caller the change touches is listed.
 6. Shape and node table (below). Quick plans still write the table. Done when the Shape shows lines removed against added, each node has an acceptance sentence, a discipline and named needs, and every acceptance criterion has a verification node.
-7. Review the plan: `engines/review.md` plan mode, at the plan's intensity, with the round shapes in `engines/review.md`. The review also checks every need for a false one. The last round brings yes/no suggestions to the owner; it never rewrites agreed decisions.
+7. Review the plan: `engines/review.md` plan mode, at the plan's intensity, with the round shapes in `engines/review.md`. The review also checks every need for a false one. On a full plan, after the mode's own finders, run two fresh `approach-reviewer` agents in parallel, one `cut` and one `cold-build`; neither sees the other's findings. Quick plans skip both. The last round brings yes/no suggestions to the owner; it never rewrites agreed decisions.
 8. Plan note: write it (below), status `proposed`. Done when the note passes `notes-lint` and the owner has the summary.
 9. Approve: the owner ticks Assumptions (yes/no) and the Not-building list, and says go. Only then set `status: approved` and `date:`, write the Progress checklist, stamp the `Decided:`, `Standing:` and `Not-building:` lines, and record the nodes with `node-index` (below). A keyless quick plan has no note; the go in the session is the approval. After the go, a build runs through `engines/build.md`, quick plans included: never dispatch a builder from the plan run, because the node gates and the review in the table's `review` column live only in the build.
 
@@ -120,7 +120,7 @@ A plan is a graph of nodes. The table is always written; the build accepts nothi
 | **owns** | files and directories the node writes, including lockfiles, generated files and shared config; each sits in exactly one node. Then, in the same cell, `lives:` where the thing the node changes lives and who owns it, and `preflight:` the resources it needs (service, port, credentials, data, server) and whether they are available. A node that cannot answer preflight is not ready to build |
 | **wave** | derived, never chosen: 1 plus the highest wave among its needs. Each need is written as `needs N<k>'s <data or file>` |
 | **intensity** | `light` by default; see Intensity |
-| **review** | none per node; the one review is the `self` review of the whole build (`engines/build.md` step 6) |
+| **review** | none per node; one `self` review per wave, then the lead's whole-change check (`engines/build.md`) |
 | **acceptance** | one sentence saying how we know it is done |
 
 The plan names what each node must prove (`checklists/design.md` §15); `test-gap-auditor` checks it.

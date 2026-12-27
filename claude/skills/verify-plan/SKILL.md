@@ -12,6 +12,7 @@ A ticket key, epic, design note or document.
 
 ## Differs
 - Rounds follow `engines/review.md` "Round shapes".
+- A full plan also gets the `cut` and `cold-build` runs from `engines/plan.md` step 7.
 - Never modifies a ticket, epic or doc under review; the report is a local draft.
 - Read `engines/write.md` before writing the report; check it against `## Rules`.
 - Checks `plan.md` is at most 120 lines and `plan.agent.md` has a file:line reference for every edit.
