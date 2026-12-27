@@ -136,7 +136,13 @@ def shell_only(pane: str) -> bool:
     info = herdr("pane", "process-info", "--pane", pane).get("process_info", {})
     procs = info.get("foreground_processes", [])
     shell = Path(os.environ.get("SHELL", "")).name
-    return len(procs) == 1 and (not shell or procs[0].get("argv0", "").lstrip("-") == shell)
+    return len(procs) == 1 and (not shell or process_name(procs[0]) == shell)
+
+
+def process_name(proc: dict) -> str:
+    """herdr names a process by ``argv0`` on macOS but only by ``argv`` and ``name`` on Linux."""
+    first = proc.get("argv0") or next(iter(proc.get("argv") or []), "") or proc.get("name", "")
+    return Path(first.lstrip("-")).name
 
 
 def wait_for_shell(pane: str, timeout: float, interval: float = 0.2) -> bool:

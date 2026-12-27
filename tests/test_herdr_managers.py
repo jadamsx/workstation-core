@@ -305,6 +305,11 @@ class SetupTests(ReportsCase):
         os.environ["FAKE_BUSY_POLLS"] = "999"
         self.assertFalse(herdr_reports.wait_for_shell("w1:p4", 0.3, 0.1))
 
+    def test_shell_only_reads_linux_argv_without_argv0(self) -> None:
+        linux = {"process_info": {"foreground_processes": [{"argv": ["/usr/bin/zsh"], "name": "zsh"}]}}
+        with mock.patch.object(herdr_reports, "herdr", return_value=linux), mock.patch.dict(os.environ, {"SHELL": "/usr/bin/zsh"}):
+            self.assertTrue(herdr_reports.shell_only("w1:p4"))
+
     def test_setup_waits_until_the_shell_is_the_only_foreground_process(self) -> None:
         os.environ["FAKE_BUSY_POLLS"] = "3"
         self.assertEqual(self.setup_run().returncode, 0)
