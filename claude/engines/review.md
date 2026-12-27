@@ -23,7 +23,7 @@ Plans and code alike; nothing else decides depth.
 | Intensity | Round 1 | Round 2 |
 |---|---|---|
 | `light` | `cold-reviewer` | fix-check only if round 1 found a Blocker |
-| `medium` | `cold-reviewer`; plus `security-reviewer` when auth, input, secrets or permissions are touched | only when round 1 confirmed a Blocker or Should-fix (otherwise `self` ends after round 1): `finding-refuter` fix-check on the fix delta: FIXED, NOT FIXED or REGRESSED |
+| `medium` | `cold-reviewer`; plus `security-reviewer` when auth, input, secrets or permissions are touched | only when round 1 confirmed a Blocker or Should-fix, or a PARTIAL one was fixed (otherwise `self` ends after round 1): `finding-refuter` fix-check on the fix delta: FIXED, NOT FIXED or REGRESSED |
 | `intense` | in parallel `cold-reviewer`, `clean-code`, `test-gap-auditor`, plus `security-reviewer` as above | as `medium` |
 
 In `self`, round 1 is the finders, then `finding-refuter` confirms each Blocker and Should-fix, then the fixes.

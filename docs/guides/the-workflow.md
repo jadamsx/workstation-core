@@ -6,7 +6,7 @@ In a [herdr space](herdr-spaces.md) the lead plans and answers questions, and th
 
 ## Plan
 
-A plan is a node table: for each node the agent, discipline, files it owns, wave, intensity, reviewer and one acceptance sentence. The plan engine writes it, a plan review attacks it, and you approve it. Intensity (`light`, `medium`, `intense`, default `medium`) only informs the plan. Each wave gets one plan-match check and one `/verify-self` self review.
+A plan is a node table: for each node the agent, discipline, files it owns, wave, intensity, reviewer and one acceptance sentence. The plan engine writes it, a plan review attacks it, and you approve it. Intensity (`light`, `medium`, `intense`, default `light`) only informs the plan. Each wave gets one plan-match check and one `/verify-self` self review.
 
 | Skill | Use it for |
 | --- | --- |
@@ -31,7 +31,7 @@ A plan is a node table: for each node the agent, discipline, files it owns, wave
 | `verify-comments` | Other people's review comments on your change | Nothing |
 | `verify-plan` | A plan or ticket, before it is built | Nothing |
 
-`verify-change` is `light` by default. Say `medium` for a fix-check round after the fixes, `intense` for the multi-agent review, `epic` for an epic and `recheck` after the author pushes fixes. A finding is proved by a rerun or a quoted line, and only what survives is shown.
+`verify-change` is `light` by default. Say `intense` for the multi-agent review, `epic` for an epic and `recheck` for a fix-check after the author pushes fixes. A finding is proved by a rerun or a quoted line, and only what survives is shown.
 
 ## Ship
 

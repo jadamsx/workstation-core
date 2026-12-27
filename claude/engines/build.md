@@ -20,7 +20,7 @@ A named node or piece is what gets built. A named epic piece's "Done when" is it
 ## Steps
 
 1. **Gate.** Done when the design note says `status: approved`, and its node table has agent, discipline, owns, wave, intensity, review and acceptance per node. For a `format: v2` note `notes-lint <note>` must report none of `fr-missing`, `fr-uncovered`, `covers-empty`, `covers-unknown`, `covers-column`, `trace-missing`, `trace-column`; refuse while any FR has no covering node or any node has no `covers`, and name the rows. A keyless quick plan has no note: the owner's go in this session and its table in chat are the gate. Otherwise refuse and name the plan step to run. Never write a Progress list for an unapproved plan.
-2. **Worktrees** (below). Move the ticket to in progress (`engines/ship.md` "Tracker"). Done when every repo the plan touches has its worktree at fresh `origin/<base>` and no node runs in the owner's checkout.
+2. **Worktrees** (below). Move the ticket to in progress when there is a key (`engines/ship.md` "Tracker"). Done when every repo the plan touches has its worktree at fresh `origin/<base>` and no node runs in the owner's checkout.
 3. **Build the graph** (below), after `code-locator` (notes mode) reads the plan's area index. Done when every node passed "Per-node gates".
 4. **Whole-repo gates, once**: a final `verify-run` node, `run-digest`. Done when formatter, linter, typecheck, `pre-commit` and the suite ran on the whole tree, before completion is claimed.
 5. **Prove it** (below).
@@ -38,7 +38,9 @@ A named node or piece is what gets built. A named epic piece's "Done when" is it
 
 `EnterWorktree` for every repo the plan touches, local-only work included, after `git fetch origin` in that repo. Base: the default branch (`engines/common.md` "Glossary"). Location `<repo>/.claude/worktrees/<key>`, key = the ticket key, or `local-<plan-slug>` with none. Branch `<KEY>/<short-description>`; with no key `local/<plan-slug>`, never pushed. One ticket, one tree per repo: isolation is not permission to start a second ticket.
 
-Independent nodes each go to a builder in their own worktree `<ticket>-<node>`, never shared; a node marked `inline` the work tab does itself. Builders read `plan.agent.md`, beside `plan.md`. The work tab does inline the quick work outside nodes: CI fixes, rebases, thread replies, small review fixes. A node branches from its parent branch: the ticket branch, or the branch of the need that finished last, with its other needs merged in first, so changes stack and the next node starts without waiting for approval.
+Independent nodes each go to a builder dispatched with agent worktree isolation (`isolation: worktree`), from that repo's ticket worktree. Never hand a builder a worktree made by hand: after `EnterWorktree` the session's agents are locked out of it. A node marked `inline` the work tab does itself. Builders read `plan.agent.md` (beside `plan.md`). The work tab does quick work outside nodes inline: CI fixes, rebases, thread replies, small review fixes.
+
+A node's parent is the ticket branch, or the branch of the need that finished last, so changes stack and the next node starts without waiting for approval. The isolated checkout does not start there, so before its first edit the builder runs `git switch -c <ticket branch>-<node> <parent>`, merges its other needs and confirms the branch with `git branch --show-current`. It commits only on that node branch, never on the ticket or wave branch, and reports the branch, sha and worktree path. The node's worktree is that path: the work tab runs the node's pre-check there, but runs git only from the ticket worktree, where it lands the node branch.
 
 ## The graph
 
@@ -57,7 +59,7 @@ The main thread holds the table, the graph and the findings.
 
 ## Node prompts
 
-Each agent prompt gives the node spec (acceptance, `owns`, discipline, checklists), the worktree path and the repo, and says to apply `checklists/build.md` before reporting done. Each also carries:
+Each agent prompt gives the node spec (acceptance, `owns`, discipline, checklists), the node branch, its parent ref and the repo, and says to apply `checklists/build.md` before reporting done. Each also carries:
 
 - **Plan lines**: the plan's `Decided:`, `Standing:` and `Not-building:` lines and the node's Node specs entry, carried verbatim, as are its `owns` paths.
 - **Size routing**: an agent node that is low risk, touches one or two files and is mechanical goes to `builder-small`; every other agent node to `builder`. If a small agent fails, or its work fails its pre-check, its acceptance or the self review, rerun on the larger agent without asking.
@@ -77,7 +79,7 @@ In this order, per node:
 
 A node is done when all four and its acceptance command pass. No node review: `self` runs per wave (step 6).
 
-**The wave check.** `done-check` runs once per wave over `git diff <wave base> -- <all owns of the wave>`, with each node's acceptance line and the plan's `Decided:` and `Not-building:` lines. It reruns after a fix touching a quoted line. The wave report carries `Plan-match: pass`, `Plan-match: deviation <sha>` (the commit checked) or, with no diff (ops jobs), `Plan-match: n/a (no diff)`. A deviation goes to the lead as a question.
+**The wave check.** `done-check` runs once per wave over `git diff <wave base> -- <all owns of the wave>`, with each node's acceptance line and the plan's `Decided:` and `Not-building:` lines. It reruns after a fix touching a quoted line. The wave report carries `Plan-match: pass`, `Plan-match: deviation <sha>` (the commit checked) or, with no diff (ops jobs), `Plan-match: n/a (no diff)`. The work tab fixes a deviation and reruns the check. It asks the lead only for a stop case in "Stops"; a plan line that looks wrong is a `Decided:` question.
 
 ## Author duties
 
