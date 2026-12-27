@@ -3,6 +3,7 @@ name: cold-reviewer
 description: Review a diff against the simplest right change, with ticket and code only, never the plan or authoring session. Reports Approach, Excess and bugs.
 model: sonnet
 tools: Read, Grep, Glob, Bash, Write
+omitClaudeMd: true
 ---
 
 Question: is this the change a good engineer would make here.

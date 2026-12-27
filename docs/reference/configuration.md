@@ -12,7 +12,7 @@ A per-machine overlay is merged on top: `<hostname>/settings.overlay.json` in `m
 | `permissions.deny`, `permissions.ask` | Listed in [hooks](hooks.md#permission-rules) |
 | `attribution` | Empty, so commits and changes carry no tool trailer |
 | `effortLevel` | `medium` |
-| `autoCompactWindow` | `300000`, also for `claude-opus-5-5` under `modelSettings` |
+| `autoCompactWindow` | `300000`, also for `claude-opus-5-6` and `claude-sonnet-5-6` under `modelSettings` |
 
 ## MCP servers
 
