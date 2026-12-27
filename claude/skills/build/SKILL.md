@@ -13,7 +13,7 @@ After a plan skill produced a plan and you said go. Anything without an approved
 ## Differs
 - Default is the whole ready graph, every node whose needs are done, up to the concurrency cap; `node` builds one node.
 - Notes are written with `notes-write`.
-- Nodes route to `builder-small` or `builder` by size, per `engines/build.md` "Node prompts"; `done-check` runs last before the node counts as done.
+- Nodes route to `builder-small` or `builder` by size, per `engines/build.md` "Node prompts"; `done-check` runs once per wave, before `verify-self`.
 
 ## Output
 The engine's node report, then `/verify-self`.
