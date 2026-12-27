@@ -21,7 +21,7 @@ sources: []
 
 ## Summary
 ```
-Review: <change or plan>, <intensity>, round <n> of 3
+Review: <change or plan>, <intensity>, round <n> of 2
 Verdict: <approve / changes / stop>
 Approach: <finding, or "matches the reference">
 Blockers: <file:line, with the rerun or quoted line>

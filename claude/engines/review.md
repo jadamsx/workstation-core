@@ -14,30 +14,32 @@ The bar in the brief is the whole bar: reviewers add no checks or rounds the pla
 | `intensity` | `light` (default), `medium`, `intense` |
 | `target` | branch, change URL, epic key, list of URLs, pasted comments, ticket or doc |
 
-The owner's argument wins. `self` runs at `medium` (3 rounds); the raise is decided from `files.txt` before round 1: a diff touching auth, roles, permissions, input handling or secrets runs at `medium` even at the `light` default, unless the owner named a level, which wins. Other modes default to `light`.
+The owner's argument wins. `self` runs at `medium` (2 rounds); the raise is decided from `files.txt` before round 1: a diff touching auth, roles, permissions, input handling or secrets runs at `medium` even at the `light` default, unless the owner named a level, which wins. Other modes default to `light`.
 
 ## Round shapes
 
 Plans and code alike; nothing else decides depth.
 
-| Intensity | Round 1 | Round 2 | Round 3 |
-|---|---|---|---|
-| `light` | `cold-reviewer` | fix-check only if round 1 found a Blocker | none |
-| `medium` | `cold-reviewer`; plus `security-reviewer` when auth, input, secrets or permissions are touched | only when round 1 confirmed a Blocker or Should-fix (otherwise `self` ends after round 1 plus the final whole-diff scan): `finding-refuter` fix-check on the fix delta: FIXED, NOT FIXED or REGRESSED | quick confirmation of open findings against the delta |
-| `intense` | in parallel `cold-reviewer`, `clean-code`, `test-gap-auditor`, plus `security-reviewer` as above | as `medium` | as `medium` |
+| Intensity | Round 1 | Round 2 |
+|---|---|---|
+| `light` | `cold-reviewer` | fix-check only if round 1 found a Blocker |
+| `medium` | `cold-reviewer`; plus `security-reviewer` when auth, input, secrets or permissions are touched | only when round 1 confirmed a Blocker or Should-fix (otherwise `self` ends after round 1): `finding-refuter` fix-check on the fix delta: FIXED, NOT FIXED or REGRESSED |
+| `intense` | in parallel `cold-reviewer`, `clean-code`, `test-gap-auditor`, plus `security-reviewer` as above | as `medium` |
 
-Plan finders: `light` `premise-attacker`; `medium` adds `approach-reviewer`; `intense` adds `approach-reviewer` gap mode and a `researcher` decision-record sweep. `comments`: `finding-refuter` only; `intense` adds `claim-prover` runs.
+In `self`, round 1 is the finders, then `finding-refuter` confirms each Blocker and Should-fix, then the fixes. Round 2 is the fix-check on the fix delta.
+
+Plan finders: `light` `premise-attacker`; `medium` adds `approach-reviewer`; `intense` adds `approach-reviewer` gap mode and a `researcher` decision-record sweep; a full plan also gets `approach-reviewer` in `cut` and `cold-build` mode, whatever the level. `comments`: `finding-refuter` only; `intense` adds `claim-prover` runs.
 
 Rules for every round:
 - The main thread never stands in for a round's agent; it confirms findings, it does not replace the finder.
-- The findings file starts with `Round: n of 3`, written from the spawn prompt. A round with n > 3 is refused: no agent is spawned and the report says so.
-- An open Blocker after the last round the intensity defines (round 3 at `medium` and `intense`; at `light` the fix-check, which runs only when round 1 found a Blocker) stops the run and goes to the owner with each finding and your position. There is never a further round.
-- On `change` and `epic`, rounds 2 and 3 run only as an owner-triggered recheck.
+- The findings file starts with `Round: n of 2`, written from the spawn prompt. A round with n > 2 is refused: no agent is spawned and the report says so.
+- An open Blocker after the last round the intensity defines (round 2 at `medium` and `intense`; at `light` the fix-check, which runs only when round 1 found a Blocker) stops the run and goes to the owner with each finding and your position. There is never a further round.
+- On `change` and `epic`, round 2 runs only as an owner-triggered recheck.
 - Stop after any round with zero Blocker and zero Should-fix.
 - `comment-cutter` runs at `medium` and above over the branch diff. `comprehension-cutter` runs on posted comments at `intense`.
 - A rebase that leaves `git patch-id --stable` unchanged skips re-review only when CI is green and the base diff does not touch the patch's files.
 - Prove or drop. Approach and Excess are proved by the reference plus a quoted decision record, convention line or existing `file:line`; no run needed. A bug needs a rerun or a quoted `file:line`; a plan finding a quoted `file:line` that contradicts the claim. A read-only security finding with a quoted line may still block. Anything else is listed as Dropped with why. `claim-prover` reruns without a browser when the claim needs none.
-- Round 1 fixes every severity in `self`, grouped by edited file and dispatched per `engines/build.md` "The graph". Rounds 2 and 3: a new finding counts only if it is a Blocker or Should-fix inside the fix delta or its callers; the rest is listed. `clean-code` runs in round 1 only; in `self` at `medium` it joins round 1 when the diff touches access control or tests.
+- Round 1 fixes every severity in `self` (a Blocker or Should-fix only once confirmed), grouped by edited file and dispatched per `engines/build.md` "The graph". Round 2: a new finding counts only if it is a Blocker or Should-fix inside the fix delta or its callers; the rest is listed. `clean-code` runs in round 1 only; in `self` at `medium` it joins round 1 when the diff touches access control or tests.
 - Findings per agent per round, most severe first: `cold-reviewer` 10, `clean-code` 5, the others 8.
 
 ## Modes
@@ -55,7 +57,7 @@ Rules for every round:
 Tick the design note's Progress lines as steps pass. Without a ticket the run stops after the report: no description, no push, no CI loop.
 
 0. For a `format: v2` note, fill each Traceability row's Status from real runs via `run-digest`; flag every FR without a passing test, test with no FR, and node whose diff left its `owns`.
-1. The rounds above, the last one a final scan of the whole diff against the base by a fresh reviewer that saw no earlier round; then the merge-time rows of "Post-completion checks" for each plan field that is set. `self` exits with zero Blocker and zero Should-fix, fix-check all FIXED and tests green in that round; at round 3 with open findings, give the owner each with your position and do not push.
+1. The rounds above; then the merge-time rows of "Post-completion checks" for each plan field that is set. `self` exits with zero open Blocker or Should-fix, fix-check all FIXED and tests green.
 2. Gates through `run-digest`; `comment-cutter` at `medium` and above.
 3. Out: change description (`engines/write.md`), push as a draft MR, babysit CI to green; the lead marks it ready; ticket drafts are one list, asked once.
 4. Record the design note (`status: shipped`, change link, Decisions as built) and project index; report each FR's Status for a v2 note.
@@ -143,7 +145,7 @@ git -C $WT/head rev-parse HEAD   # MUST equal the head SHA
 | Ticket and links | `change-reader` |
 | Hunt | `cold-reviewer`, `clean-code`, `test-gap-auditor`; `security-reviewer` when routes, auth, input, secrets or permissions are touched |
 | Approach | `approach-reviewer`; `premise-attacker` when the change produces a number |
-| Refute, fix-check | `finding-refuter`: round 2 fix-check, and reproduces draft Blocker and Should-fix findings |
+| Refute, fix-check | `finding-refuter`: reproduces draft Blocker and Should-fix findings, and fix-checks; in `self` it runs twice, to confirm in round 1 and to fix-check in round 2, a fresh agent each time |
 | Cross-change, claims, pipeline | `approach-reviewer` gap mode, `caller-mapper`, `claim-prover`, `run-digest` |
 
 Hunt lanes follow `checklists/review-core.md` numbers: `cold-reviewer` §0, 1, 2, 8, 9, 10-15, 17; `clean-code` §3-6; `test-gap-auditor` §7, 16.
@@ -152,15 +154,15 @@ On others' changes `test-gap-auditor` trusts a green CI run and runs nothing; mu
 
 ## Briefing
 
-Every agent gets the diff, the full ticket, repo path, its `CLAUDE.md`, any decision record that applies and, on a change, the pinned worktree paths and SHAs, all as files in the scratch dir. Never the author's or main thread's reasoning, the plan, earlier rounds' findings, other agents' findings, or the change's threads. `cold-reviewer`, `clean-code` and `test-gap-auditor` also get the description. Every reviewer gets `decision-records.md` when the workspace provides one (a layer append says how). `finding-refuter` gets the findings to refute and the reference; in fix-check mode the previous confirmed findings and the fix delta.
+Every agent gets the diff, the full ticket, repo path, its `CLAUDE.md`, any decision record that applies and, on a change, the pinned worktree paths and SHAs, all as files in the scratch dir. Reviewers do not auto-load any `CLAUDE.md`, so the repo's own goes in as one of those files. Never the author's or main thread's reasoning, the plan, earlier rounds' findings, other agents' findings, or the change's threads. `cold-reviewer`, `clean-code` and `test-gap-auditor` also get the description. Every reviewer gets `decision-records.md` when the workspace provides one (a layer append says how). `finding-refuter` gets the findings to refute and the reference; in fix-check mode the previous confirmed findings and the fix delta.
 
 Decisions: code reviewers of our own work (`self`, a change of ours) also get `decisions.md`, the plan's `Decided:` lines and Node specs only, no reasoning. A finding that contradicts a listed decision is dropped unless it states a fact the decision did not know; such a finding goes to the lead once as "decision X may be wrong because Y". Each ruling the lead or owner makes on a finding is appended to `decisions.md`, so later rounds cannot raise it again. Reviews of other people's changes get no plan.
 
 ## Scratch dir
 
-`${DRAFTS_DIR:-~/drafts}/reviews/<repo>-<iid>/`, never committed: `diff.patch`, `files.txt`, `ticket.md` verbatim, `description.md`, `main-drafts.md`, `decisions.md`, `decision-records.md`, `brief.md` (goal, repo path, SHAs, worktree paths, those files, and the rules: never edit pinned worktrees, never post, write findings to your path), and `<agent>[-<angle>]-<round>.md`, each opening with `Round: n of 3`. Self round 1 diffs `origin/HEAD...HEAD` plus uncommitted, later rounds from the last reviewed sha.
+`${DRAFTS_DIR:-~/drafts}/reviews/<repo>-<iid>/`, never committed: `diff.patch`, `files.txt`, `ticket.md` verbatim, `description.md`, `main-drafts.md`, `decisions.md`, `decision-records.md`, `brief.md` (goal, repo path, SHAs, worktree paths, those files, and the rules: never edit pinned worktrees, never post, write findings to your path), and `<agent>[-<angle>]-<round>.md`, each opening with `Round: n of 2`. Self round 1 diffs `origin/HEAD...HEAD` plus uncommitted, later rounds from the last reviewed sha.
 
-Spawn prompt: `Read <dir>/brief.md. Round: n of 3. Your findings path is <dir>/<agent>-<round>.md.` Agents return only the path, counts by severity and the top finding.
+Spawn prompt: `Read <dir>/brief.md. Round: n of 2. Your findings path is <dir>/<agent>-<round>.md.` Agents return only the path, counts by severity and the top finding.
 
 ## Resolve findings
 
@@ -230,4 +232,4 @@ Comment style: register and caps in `engines/write.md` Registers "Review comment
 
 ## Report shape
 
-The summary follows `templates/review.md` (`Review: <change or plan>, <intensity>, round <n> of 3`). Per `engines/common.md`: the verdict or call first, one line per change or comment (`self`: per-round findings, tests, node table with cost). Then the reference, approach findings first, disagreements left open after the refuter exchange, decisions that may be wrong, what was not checked, anything open with your position. `epic` adds the seam table. Before anything ships under the owner's name: the three lines.
+The summary follows `templates/review.md` (`Review: <change or plan>, <intensity>, round <n> of 2`). Per `engines/common.md`: the verdict or call first, one line per change or comment (`self`: per-round findings, tests, node table with cost). Then the reference, approach findings first, disagreements left open after the refuter exchange, decisions that may be wrong, what was not checked, anything open with your position. `epic` adds the seam table. Before anything ships under the owner's name: the three lines.
