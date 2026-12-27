@@ -21,7 +21,7 @@ The table is read from the agents' frontmatter. `claude/templates/agent.md` is t
 | `comprehension-cutter` | haiku | Cut draft review comments to what the author can act on. Never judges whether a finding is true. |
 | `done-check` | sonnet | Check a wave's diff against every node's acceptance line and the Decided and Not-building lines. Runs once per wave. Never edits. |
 | `edge-case-explorer` | haiku | Run exploratory charters against a flow: empty, huge, concurrent, revoked mid-flow, long text, keyboard-only. One line per charter. |
-| `finding-refuter` | sonnet | Reproduce draft review findings on a pinned checkout, and fix-check them in round 2. Never posts. |
+| `finding-refuter` | sonnet | Confirm draft review findings by reproducing them on a pinned checkout, or fix-check the fixes. Never posts. |
 | `change-reader` | haiku | Read one ticket or one change from the tracker or the source control host, read-only. Ticket text verbatim, change status as a table. |
 | `migration-verifier` | sonnet | Run a migration up, down and up again on a throwaway database with realistic rows. Reports counts, constraints and timing. |
 | `ops-readiness-auditor` | haiku | Check a change for metrics, alerts, flag on/off, revert safety, runbook line. Yes or no per item, file:line. |
