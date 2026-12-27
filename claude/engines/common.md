@@ -20,7 +20,7 @@ Rules for any main thread:
 - Brief typed agents with one bounded task each; a job too big for one is split.
 - Heavy test runs (`pytest -n`, `playwright test`, full JS suites, production builds) use at most 4 workers, never `-n auto`, one run per session at a time, in the background; never start a second suite in another worktree while one is running.
 - Parallel agents only for independent work: ready build nodes, or reads that do not depend on each other. Add a review round, plan or second agent only for the failure mode it covers.
-- A claim that rests on something an agent read gets read by the main thread before it acts. Weigh every agent finding for realism, say which you accept and why, never relay a verdict verbatim.
+- A claim that rests on something an agent read gets read by the main thread before it acts only when the claim is risky (destructive, security, shared, interface) or surprising. Weigh every agent finding for realism, say which you accept and why, never relay a verdict verbatim.
 
 ## Glossary
 - **owner**: the person you work for. The only source of an OK.
