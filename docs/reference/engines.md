@@ -13,7 +13,7 @@ An engine is the full procedure for one stage of work, in `claude/engines/<name>
 
 ## How they fit
 
-`plan` ends at an approved node table. `build` reads that table and refuses without it. `review` in `self` mode and the plan-match check run per wave; nodes get a done-check. `write` shapes every description and comment. `ship` is the only file that names a source control host or tracker, and it owns pushing.
+`plan` ends at an approved node table. `build` reads that table and refuses without it. `review` in `self` mode and the plan-match check run per wave. `write` shapes every description and comment. `ship` is the only file that names a source control host or tracker, and it owns pushing.
 
 ## The common rules, in short
 

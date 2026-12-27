@@ -33,13 +33,13 @@ Plan finders: `light` `premise-attacker`; `medium` adds `approach-reviewer`; `in
 Rules for every round:
 - The main thread never stands in for a round's agent; it confirms findings, it does not replace the finder.
 - The findings file starts with `Round: n of 2`, written from the spawn prompt. A round with n > 2 is refused: no agent is spawned and the report says so.
-- An open Blocker after the last round the intensity defines (round 2 at `medium` and `intense`; at `light` the fix-check, which runs only when round 1 found a Blocker) stops the run and goes to the owner with each finding and your position. There is never a further round.
+- An open Blocker after the last round the intensity defines (round 2 at `medium` and `intense`; at `light` the fix-check, which runs only when round 1 found a Blocker) stops the run (inside a build, only that wave and its dependents) and goes to the owner with each finding and your position. There is never a further round.
 - On `change` and `epic`, round 2 runs only as an owner-triggered recheck.
 - Stop after any round with zero Blocker and zero Should-fix.
 - `comment-cutter` runs at `medium` and above over the branch diff. `comprehension-cutter` runs on posted comments at `intense`.
 - A rebase that leaves `git patch-id --stable` unchanged skips re-review only when CI is green and the base diff does not touch the patch's files.
 - Prove or drop. Approach and Excess are proved by the reference plus a quoted decision record, convention line or existing `file:line`; no run needed. A bug needs a rerun or a quoted `file:line`; a plan finding a quoted `file:line` that contradicts the claim. A read-only security finding with a quoted line may still block. Anything else is listed as Dropped with why. `claim-prover` reruns without a browser when the claim needs none.
-- Round 1 fixes every severity in `self` (a Blocker or Should-fix only once confirmed), grouped by edited file and dispatched per `engines/build.md` "The graph". Round 2: a new finding counts only if it is a Blocker or Should-fix inside the fix delta or its callers; the rest is listed. `clean-code` runs in round 1 only; in `self` at `medium` it joins round 1 when the diff touches access control or tests.
+- Round 1 fixes every severity in `self` (a Blocker or Should-fix only once confirmed; the main thread settles a PARTIAL one itself, fixing it or dropping it with why), grouped by edited file and dispatched per `engines/build.md` "The graph". Round 2: a new finding counts only if it is a Blocker or Should-fix inside the fix delta or its callers; the rest is listed. `clean-code` runs in round 1 only; in `self` at `medium` it joins round 1 when the diff touches access control or tests.
 - Findings per agent per round, most severe first: `cold-reviewer` 10, `clean-code` 5, the others 8.
 
 ## Modes
