@@ -34,7 +34,9 @@ A false premise found mid-build, or one of the stop cases in The graph, stops th
 
 `EnterWorktree` for every repo the plan touches, local-only work included, after `git fetch origin` in that repo. Base is the repo's default branch (`git symbolic-ref refs/remotes/origin/HEAD`; never assume `main`). Location `<repo>/.claude/worktrees/<key>`, key = the ticket key, or `local-<plan-slug>` with none. Branch `<KEY>/<short-description>`; with no key `local/<plan-slug>`, never pushed. One ticket, one tree per repo: isolation is not permission to start a second ticket.
 
-Independent nodes each go to a builder in their own worktree `<ticket>-<node>`, never shared; a node marked `inline` the work tab does itself. Builders read `plan.agent.md` (the directory of `plan.md` plus `plan.agent.md`). The work tab does quick work outside nodes inline: CI fixes, rebases, thread replies, small review fixes. A node branches from its parent branch: the ticket branch, or the branch of the need that finished last, with its other needs merged in first, so changes stack and the next node starts without waiting for approval.
+Independent nodes each go to a builder dispatched with agent worktree isolation (`isolation: worktree`), from that repo's ticket worktree. Never hand a builder a worktree made by hand: after `EnterWorktree` the session's agents are locked out of it. A node marked `inline` the work tab does itself. Builders read `plan.agent.md` (the directory of `plan.md` plus `plan.agent.md`). The work tab does quick work outside nodes inline: CI fixes, rebases, thread replies, small review fixes.
+
+A node's parent is the ticket branch, or the branch of the need that finished last, so changes stack and the next node starts without waiting for approval. The isolated checkout does not start there, so before its first edit the builder runs `git switch -c <ticket branch>-<node> <parent>`, merges its other needs and confirms the branch with `git branch --show-current`. It commits only on that node branch, never on the ticket or wave branch, and reports the branch, sha and worktree path. The node's worktree is that path: the work tab runs the node's pre-check there, but runs git only from the ticket worktree, where it lands the node branch.
 
 ## The graph
 
@@ -51,7 +53,7 @@ Discovered work that is not this ticket becomes a ticket draft under the note's 
 
 ## Node prompts
 
-Each agent prompt gives the node spec (acceptance, `owns`, discipline, checklists), the worktree path and the repo, and says to apply `checklists/build.md` before reporting done. Each also carries:
+Each agent prompt gives the node spec (acceptance, `owns`, discipline, checklists), the node branch, its parent ref and the repo, and says to apply `checklists/build.md` before reporting done. Each also carries:
 
 - **Plan lines**: the node's `owns` paths and the plan's `Decided:`, `Standing:` and `Not-building:` lines and the node's Node specs entry, carried verbatim.
 - **Size routing**: an agent node that is low risk, touches one or two files and is mechanical goes to `builder-small`; every other agent node to `builder`. If a small agent fails, or its work fails its pre-check, its acceptance or the self review, rerun on the larger agent without asking.
@@ -71,7 +73,7 @@ In this order, per node:
 
 A node counts as done on its discipline, the repo's gates, the killer items, a green pre-check and its own acceptance command, with no node review (the `self` review runs per wave, step 6).
 
-**The wave check.** `done-check` runs once per wave over `git diff <wave base> -- <all owns of the wave>`, with each node's acceptance line and the plan's `Decided:` and `Not-building:` lines. It reruns after a fix that touches a quoted line. The wave report carries `Plan-match: pass` or `Plan-match: deviation <sha>`, the sha being the commit checked; a wave with no diff (ops jobs) carries `Plan-match: n/a (no diff)`. A deviation goes to the lead as a question.
+**The wave check.** `done-check` runs once per wave over `git diff <wave base> -- <all owns of the wave>`, with each node's acceptance line and the plan's `Decided:` and `Not-building:` lines. It reruns after a fix that touches a quoted line. The wave report carries `Plan-match: pass` or `Plan-match: deviation <sha>`, the sha being the commit checked; a wave with no diff (ops jobs) carries `Plan-match: n/a (no diff)`. The work tab fixes a deviation and reruns the check. It asks the lead only for a stop case in The graph; a plan line that looks wrong is a `Decided:` question.
 
 The main thread holds the table, the graph and the findings.
 
